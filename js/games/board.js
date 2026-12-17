@@ -106,38 +106,6 @@
     }
   });
 
-  /* ======================= TRES EN RAYA ======================= */
-  const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-  const winner = (s) => { for (const [a, b, c] of LINES) if (s[a] && s[a] === s[b] && s[a] === s[c]) return s[a]; return s.every(Boolean) ? 'T' : null; };
-  function mm(s, turn) { const w = winner(s); if (w) return w === 'O' ? 1 : w === 'X' ? -1 : 0; let best = turn === 'O' ? -2 : 2; for (let i = 0; i < 9; i++) if (!s[i]) { s[i] = turn; const v = mm(s, turn === 'O' ? 'X' : 'O'); s[i] = ''; best = turn === 'O' ? Math.max(best, v) : Math.min(best, v); } return best; }
-  A.register({
-    id: 'tresenraya', name: 'Tres en raya', cat: 'Mesa', bg: BG.cyan,
-    desc: 'Alinea tres antes que la máquina.', how: 'Tú eres la X. Alinea tres en horizontal, vertical o diagonal. Ganar suma 3 puntos y empatar suma 1. En “Imposible” solo puedes empatar.',
-    icon: '<path d="M26 10v52M46 10v52M10 26h52M10 46h52" fill="none"/><path d="M13 13l10 10M23 13L13 23" stroke="#2f6bff" stroke-width="4"/><circle cx="36" cy="36" r="6" fill="none" stroke="#0a1b4d"/>',
-    start(ctx) {
-      const root = ctx.root; let lvl = 0, pts = 0;
-      function run() {
-        root.innerHTML = ''; lvlBtns(root, ['Normal', 'Imposible'], lvl, (i) => { lvl = i; run(); });
-        const s = Array(9).fill(''), msg = h('div', 'msg'), bd = h('div', 'grid-b'); let over = false;
-        const size = Math.min(330, window.innerWidth - 40); bd.style.cssText = `grid-template-columns:repeat(3,1fr);width:${size}px;gap:8px`;
-        const nw = h('button', 'btn alt', 'Otra partida'); nw.onclick = run; root.append(bd, msg, nw);
-        const draw = () => { bd.innerHTML = ''; s.forEach((v, i) => { const c = h('button', 'cellb', v); c.style.cssText = `font-size:${size / 3 * .6}px;border-radius:14px;color:${v === 'X' ? '#2f6bff' : '#0a1b4d'}`; c.onclick = () => play(i); bd.appendChild(c); }); };
-        const end = () => { const w = winner(s); if (!w) return false; over = true; if (w === 'X') { pts += 3; msg.textContent = '¡Ganaste!'; msg.className = 'msg ok'; } else if (w === 'O') { msg.textContent = 'Gana la máquina'; msg.className = 'msg bad'; } else { pts += 1; msg.textContent = 'Empate'; msg.className = 'msg'; } ctx.setScore(pts); ctx.record(pts); return true; };
-        const play = (i) => {
-          if (over || s[i]) return; s[i] = 'X'; draw(); if (end()) return;
-          ctx.later(() => {
-            const free = s.map((v, k) => (v ? -1 : k)).filter((k) => k >= 0); let m;
-            if (lvl === 0 && Math.random() < 0.45) m = pick(free);
-            else { let bv = -3; free.forEach((k) => { s[k] = 'O'; const v = mm(s, 'X'); s[k] = ''; if (v > bv || (v === bv && Math.random() < .4)) { bv = v; m = k; } }); }
-            s[m] = 'O'; draw(); end();
-          }, 300);
-        };
-        draw();
-      }
-      ctx.setScore(0); run();
-    }
-  });
-
   /* ======================= CUATRO EN LÍNEA ======================= */
   A.register({
     id: 'cuatro', name: 'Cuatro en línea', cat: 'Mesa', bg: BG.blue,
@@ -293,24 +261,4 @@
   });
 
   /* ======================= PIEDRA, PAPEL O TIJERA ======================= */
-  A.register({
-    id: 'ppt', name: 'Piedra, papel o tijera', cat: 'Mesa', bg: BG.cyan,
-    desc: 'Clásico contra la computadora.', how: 'Elige una mano. Cada victoria suma a tu racha; si pierdes, la racha vuelve a cero. ¡Intenta superar tu récord!',
-    icon: '<circle cx="22" cy="30" r="12" fill="#f1f6ff"/><rect x="36" y="18" width="22" height="26" rx="3" fill="#9cc9ff"/><path d="M26 48l22 14M26 62l22-14" stroke-width="5" fill="none"/>',
-    start(ctx) {
-      const root = ctx.root, OP = ['Piedra', 'Papel', 'Tijera'], IC = ['●', '▭', '✂']; let streak = 0;
-      const out = h('div'); out.style.cssText = 'display:flex;gap:20px;align-items:center;justify-content:center;font-size:3.2rem;min-height:110px;font-family:var(--serif);font-weight:800';
-      const msg = h('div', 'msg', 'Elige tu mano'), row = h('div', 'row');
-      OP.forEach((o, i) => { const b = h('button', 'btn', `<span style="font-size:1.6rem;display:block">${IC[i]}</span>${o}`); b.style.minWidth = '96px'; b.onclick = () => play(i); row.appendChild(b); });
-      root.append(out, msg, row); ctx.setScore(0);
-      function play(me) {
-        const cpu = rnd(3), r = (me - cpu + 3) % 3; // 0 empate, 1 gana yo, 2 pierdo
-        out.innerHTML = `<div style="text-align:center"><div style="font-size:.9rem;font-family:var(--sans)">Tú</div><div>${IC[me]}</div></div><div style="font-size:1.4rem">vs</div><div style="text-align:center"><div style="font-size:.9rem;font-family:var(--sans)">Ella</div><div>${IC[cpu]}</div></div>`;
-        if (r === 1) { streak++; msg.textContent = `${OP[me]} gana a ${OP[cpu]}. ¡Punto!`; msg.className = 'msg ok'; ctx.record(streak); }
-        else if (r === 2) { msg.textContent = `${OP[cpu]} gana a ${OP[me]}. Racha perdida`; msg.className = 'msg bad'; streak = 0; }
-        else { msg.textContent = 'Empate'; msg.className = 'msg'; }
-        ctx.setScore(streak);
-      }
-    }
-  });
 })();

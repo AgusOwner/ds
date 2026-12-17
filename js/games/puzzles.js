@@ -319,48 +319,6 @@
     }
   });
 
-  /* ---------- 7. Torre de Hanoi ---------- */
-  A.register({
-    id: 'hanoi', name: 'Torre de Hanoi', cat: 'Ingenio', bg: BG.pale, lower: true, fmt: (n) => (n === 1 ? 'perfecto' : '+' + (n - 1)),
-    desc: 'Pasa los discos a otra varilla.', how: 'Toca una varilla para tomar el disco de arriba y otra para soltarlo. Nunca pongas uno grande sobre uno pequeño.',
-    icon: '<rect x="8" y="56" width="56" height="6" rx="3" fill="#0a1b4d"/><rect x="34" y="14" width="4" height="42" fill="#0a1b4d"/><rect x="18" y="46" width="36" height="8" rx="4" fill="#2f6bff"/><rect x="24" y="36" width="24" height="8" rx="4" fill="#9cc9ff"/><rect x="29" y="26" width="14" height="8" rx="4" fill="#f1f6ff"/>',
-    start(ctx) {
-      const root = ctx.root; let n = 4;
-      function run() {
-        root.innerHTML = '';
-        levelButtons(root, ['3 discos', '4 discos', '5 discos', '6 discos'], n - 3, (i) => { n = i + 3; run(); });
-        const pegs = [[...Array(n).keys()].map((i) => n - i), [], []]; let hold = null, moves = 0, done = false; ctx.setScore(0);
-        const msg = h('div', 'msg'), wrap = h('div'); wrap.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(480px,94vw)';
-        root.append(wrap, msg);
-        const draw = () => {
-          wrap.innerHTML = '';
-          pegs.forEach((p, i) => {
-            const b = h('button'); b.style.cssText = `height:${n * 30 + 50}px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:2px;padding-bottom:6px;background:${hold === i ? '#cfe1ff' : '#f1f6ff'};border:2px solid #0a1b4d;border-radius:12px;position:relative;box-shadow:3px 3px 0 #0a1b4d`;
-            b.setAttribute('aria-label', 'Varilla ' + (i + 1));
-            b.insertAdjacentHTML('beforeend', `<span style="position:absolute;bottom:0;top:12px;width:6px;background:#0a1b4d;border-radius:3px"></span>`);
-            p.forEach((d, k) => { const top = hold === i && k === p.length - 1; b.insertAdjacentHTML('beforeend', `<span style="position:relative;z-index:1;width:${30 + d * (60 / n) * 1.0}%;height:26px;border-radius:13px;border:2px solid #0a1b4d;background:hsl(${215 - d * 6},85%,${70 - d * 5}%);${top ? 'transform:translateY(-8px)' : ''}"></span>`); });
-            b.onclick = () => click(i); wrap.appendChild(b);
-          });
-        };
-        const click = (i) => {
-          if (done) return;
-          if (hold === null) { if (pegs[i].length) hold = i; }
-          else {
-            if (hold !== i) {
-              const d = pegs[hold][pegs[hold].length - 1], top = pegs[i][pegs[i].length - 1];
-              if (!top || d < top) { pegs[i].push(pegs[hold].pop()); moves++; ctx.setScore(moves); }
-              else { msg.textContent = 'Ese disco no cabe ahí'; msg.className = 'msg bad'; ctx.later(() => { msg.textContent = ''; }, 1200); }
-            }
-            hold = null;
-          }
-          draw();
-          if (pegs[2].length === n) { done = true; const best = 2 ** n - 1; msg.textContent = `¡Resuelto en ${moves} movimientos! (mínimo posible: ${best})`; msg.className = 'msg ok'; ctx.record(moves - best + 1); }
-        };
-        draw();
-      }
-      run();
-    }
-  });
 
   /* ---------- 8. Inunda el tablero ---------- */
   A.register({

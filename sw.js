@@ -1,5 +1,5 @@
 // Service worker: primero internet (para ver siempre lo más nuevo), y si no hay conexión usa lo guardado.
-const CACHE = "app-antonia-v2";
+const CACHE = "app-antonia-v3";
 const BASE = [
   "./", "./index.html", "./games.html", "./manifest.json", "./listas.json",
   "./icon-192.png", "./icon-512.png",

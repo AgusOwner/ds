@@ -136,76 +136,9 @@
     }
   });
 
-  /* ---------- 35. Palillos (Nim) ---------- */
-  A.register({
-    id: 'palillos', name: 'Los 21 palillos', cat: 'Mesa', bg: BG.cyan,
-    desc: 'No tomes el último palillo.', how: 'Por turnos, cada jugador toma 1, 2 o 3 palillos. Quien tome el último palillo pierde. Tú empiezas.',
-    icon: '<path d="M16 54l4-34M26 54l2-34M36 54v-34M46 54l-2-34M56 54l-4-34" stroke-width="5" fill="none"/>',
-    start(ctx) {
-      const root = ctx.root; let wins = 0;
-      function run() {
-        root.innerHTML = ''; let left = 21, over = false, busy = false;
-        const sticks = h('div'); sticks.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px;min-height:90px'; const msg = h('div', 'msg'), row = h('div', 'row');
-        [1, 2, 3].forEach((n) => { const b = h('button', 'btn', 'Tomar ' + n); b.onclick = () => take(n); row.appendChild(b); }); const nw = h('button', 'btn alt', 'Nueva partida'); nw.onclick = run; root.append(sticks, msg, row, nw);
-        const draw = () => { sticks.innerHTML = ''; for (let i = 0; i < left; i++) { const s = h('i'); s.style.cssText = `width:10px;height:78px;border-radius:5px;background:${i === left - 1 ? '#d6404a' : COB};border:2px solid ${INK}`; sticks.appendChild(s); } msg.textContent = over ? msg.textContent : `Quedan ${left}`; };
-        const take = (n) => {
-          if (over || busy || n > left) return; left -= n; draw(); if (left === 0) { over = true; msg.textContent = 'Tomaste el último. Pierdes'; msg.className = 'msg bad'; return; }
-          busy = true; ctx.later(() => { let t = (left - 1) % 4; if (t === 0 || Math.random() < .12) t = 1 + rnd(Math.min(3, left)); t = Math.min(t, left); left -= t; msg.textContent = `Ella toma ${t}`; draw(); busy = false; if (left === 0) { over = true; wins++; ctx.setScore(wins); ctx.record(wins); msg.textContent = 'Ella tomó el último. ¡Ganaste!'; msg.className = 'msg ok'; } }, 600);
-        };
-        draw(); ctx.setScore(wins);
-      }
-      run();
-    }
-  });
 
-  /* ---------- 36. Mayor o menor ---------- */
-  A.register({
-    id: 'mayormenor', name: 'Mayor o menor', cat: 'Mesa', bg: BG.pale,
-    desc: 'Adivina si la siguiente carta es mayor o menor.', how: 'Mira la carta y apuesta si la próxima será mayor o menor. Cada acierto suma a tu racha; si es igual, no pasa nada.',
-    icon: '<rect x="12" y="16" width="22" height="32" rx="4" fill="#f1f6ff"/><rect x="38" y="24" width="22" height="32" rx="4" fill="#2f6bff"/><path d="M23 54v10M18 60l5 5 5-5" fill="none"/>',
-    start(ctx) {
-      const root = ctx.root; const RK = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SU = ['♠', '♥', '♦', '♣'];
-      let streak = 0, cur = rnd(13);
-      const card = h('div'); const msg = h('div', 'msg', 'Elige'), row = h('div', 'row'); const hi = h('button', 'btn', 'Mayor ↑'), lo = h('button', 'btn', 'Menor ↓'); row.append(lo, hi); root.append(card, msg, row);
-      const paint = (i, back) => { const s = SU[(i * 3 + streak) % 4]; card.style.cssText = `width:130px;height:186px;border:3px solid ${INK};border-radius:14px;box-shadow:4px 4px 0 ${INK};display:grid;place-items:center;font:800 3.4rem var(--serif);background:${PAPER};color:${s === '♥' || s === '♦' ? COB : INK}`; card.innerHTML = `${RK[i]}<span style="font-size:2rem">${s}</span>`; };
-      const guess = (up) => { let n; do { n = rnd(13); } while (false); const old = cur; cur = n; paint(n); if (n === old) { msg.textContent = 'Igual: nadie gana ni pierde'; msg.className = 'msg'; } else if ((n > old) === up) { streak++; msg.textContent = '¡Acertaste!'; msg.className = 'msg ok'; ctx.setScore(streak); ctx.record(streak); } else { msg.textContent = `Fallaste. Racha final: ${streak}`; msg.className = 'msg bad'; streak = 0; ctx.setScore(0); } };
-      hi.onclick = () => guess(true); lo.onclick = () => guess(false); ctx.setScore(0); paint(cur);
-    }
-  });
 
-  /* ---------- 37. Mate rápida ---------- */
-  A.register({
-    id: 'materapida', name: 'Mate rápida', cat: 'Reflejos', bg: BG.sky,
-    desc: 'Resuelve cuentas en 45 segundos.', how: 'Escribe el resultado y pulsa Enter (o “Ok”). Cuantas más aciertes, más difíciles se vuelven.',
-    icon: '<text x="36" y="46" font-size="30" font-weight="800" fill="#2f6bff" stroke="none" text-anchor="middle">7×8</text>',
-    start(ctx) {
-      const root = ctx.root; let t, score, playing = false, ans;
-      const info = h('div', 'stat', 'Tiempo: 45'), q = h('div'); q.style.cssText = 'font:800 3rem var(--serif);min-height:4rem'; const inp = h('input', 'txt'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.style.cssText = 'font-size:1.6rem;width:150px;text-align:center'; const ok = h('button', 'btn', 'Ok'), msg = h('div', 'msg'), go = h('button', 'btn blue', 'Empezar'); const row = h('div', 'row'); row.append(inp, ok); root.append(info, q, row, msg, go);
-      const make = () => { const lvl = Math.min(3, Math.floor(score / 5)), op = pick(lvl === 0 ? ['+', '-'] : ['+', '-', '×']); let a, b; if (op === '×') { a = 2 + rnd(5 + lvl * 3); b = 2 + rnd(9); ans = a * b; } else if (op === '+') { a = 5 + rnd(20 + lvl * 40); b = 5 + rnd(20 + lvl * 40); ans = a + b; } else { a = 20 + rnd(40 + lvl * 50); b = 3 + rnd(a - 5); ans = a - b; } q.textContent = `${a} ${op} ${b}`; inp.value = ''; inp.focus(); };
-      const sub = () => { if (!playing || inp.value === '') return; if (+inp.value === ans) { score++; ctx.setScore(score); msg.textContent = ''; } else { msg.textContent = `Era ${ans}`; msg.className = 'msg bad'; } make(); };
-      ok.onclick = sub; inp.onkeydown = (e) => { if (e.key === 'Enter') sub(); };
-      go.onclick = () => { score = 0; t = 45; playing = true; ctx.setScore(0); go.disabled = true; msg.textContent = ''; info.textContent = 'Tiempo: 45'; make(); };
-      ctx.timer(() => { if (!playing) return; t--; info.textContent = 'Tiempo: ' + t; if (t <= 0) { playing = false; q.textContent = ''; go.disabled = false; go.textContent = 'Otra vez'; msg.textContent = `¡Resolviste ${score} cuentas!`; msg.className = 'msg ok'; ctx.record(score); } }, 1000);
-      ctx.setScore(0);
-    }
-  });
 
-  /* ---------- 38. Colores confusos (Stroop) ---------- */
-  A.register({
-    id: 'stroop', name: 'Colores confusos', cat: 'Reflejos', bg: BG.cyan,
-    desc: 'Elige el color de la tinta, no la palabra.', how: 'Aparece el nombre de un color escrito con otro color. Toca el botón del color con que está pintada la palabra. Tienes 30 segundos.',
-    icon: '<text x="36" y="34" font-size="20" font-weight="800" fill="#2f6bff" stroke="none" text-anchor="middle">ROJO</text><text x="36" y="56" font-size="20" font-weight="800" fill="#0a1b4d" stroke="none" text-anchor="middle">AZUL</text>',
-    start(ctx) {
-      const root = ctx.root, C = [['AZUL', '#2f6bff'], ['ROJO', '#d6404a'], ['VERDE', '#1f9d6b'], ['NEGRO', '#0a1b4d']]; let t, score, playing = false, ink;
-      const info = h('div', 'stat', 'Tiempo: 30'), w = h('div'); w.style.cssText = 'font:800 3.6rem var(--serif);min-height:5rem'; const row = h('div', 'row'), msg = h('div', 'msg'), go = h('button', 'btn blue', 'Empezar');
-      C.forEach(([n, col], i) => { const b = h('button', 'btn alt', n); b.style.minWidth = '88px'; b.onclick = () => ans(i); row.appendChild(b); }); root.append(info, w, row, msg, go);
-      const make = () => { const word = rnd(4); do { ink = rnd(4); } while (ink === word && Math.random() < .8); w.textContent = C[word][0]; w.style.color = C[ink][1]; };
-      const ans = (i) => { if (!playing) return; if (i === ink) { score++; ctx.setScore(score); msg.textContent = ''; } else { msg.textContent = 'Ese no era'; msg.className = 'msg bad'; } make(); };
-      go.onclick = () => { score = 0; t = 30; playing = true; ctx.setScore(0); go.disabled = true; msg.textContent = ''; info.textContent = 'Tiempo: 30'; make(); };
-      ctx.timer(() => { if (!playing) return; t--; info.textContent = 'Tiempo: ' + t; if (t <= 0) { playing = false; w.textContent = ''; go.disabled = false; go.textContent = 'Otra vez'; msg.textContent = `¡${score} aciertos!`; msg.className = 'msg ok'; ctx.record(score); } }, 1000);
-      ctx.setScore(0);
-    }
-  });
 
   /* ---------- 39. Torre de bloques ---------- */
   A.register({

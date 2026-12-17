@@ -176,79 +176,8 @@
     }
   });
 
-  /* ---------- Atrapa estrellas ---------- */
-  A.register({
-    id: 'estrellas', name: 'Atrapa estrellas', cat: 'Arcade', bg: BG.navy,
-    desc: 'Recoge estrellas y esquiva las rocas.', how: 'Mueve la canasta con el dedo, el ratón o las flechas. Cada estrella suma un punto; si una roca te toca pierdes una vida (tienes 3).',
-    icon: '<path d="M36 10l7 16 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2z" fill="#f1f6ff"/><path d="M20 62h32l-4-10H24z" fill="#9cc9ff"/>',
-    start(ctx) {
-      const W = 320, Hh = 440, { c, g, px } = makeCanvas(ctx.root, W, Hh, 340);
-      let bx, items, score, lives, over, started, spawn, t;
-      const reset = () => { bx = W / 2; items = []; score = 0; lives = 3; over = false; started = false; spawn = 0; t = 0; ctx.setScore(0); };
-      const mv = (e) => { e.preventDefault(); bx = Math.max(26, Math.min(W - 26, px(e)[0])); started = true; }; ctx.listen(c, 'pointermove', mv); ctx.listen(c, 'touchmove', mv, { passive: false }); ctx.listen(c, 'pointerdown', mv);
-      let key = 0; ctx.listen(window, 'keydown', (e) => { if (e.key === 'ArrowLeft') { key = -1; started = true; } if (e.key === 'ArrowRight') { key = 1; started = true; } }); ctx.listen(window, 'keyup', () => { key = 0; });
-      const star = (x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
-      ctx.loop((dt) => {
-        if (started && !over) {
-          t += dt; bx = Math.max(26, Math.min(W - 26, bx + key * 360 * dt)); spawn -= dt;
-          if (spawn <= 0) { spawn = Math.max(.35, .85 - t / 80); items.push({ x: 16 + rnd(W - 32), y: -10, rock: Math.random() < .28, v: 110 + rnd(60) + t * 2 }); }
-          items.forEach((it) => { it.y += it.v * dt; if (it.y > Hh - 44 && it.y < Hh - 18 && Math.abs(it.x - bx) < 32) { it.dead = true; if (it.rock) { lives--; ctx.beep(150, .15, 'square'); if (lives <= 0) { over = true; ctx.record(score); } } else { score++; ctx.setScore(score); ctx.record(score); ctx.beep(800, .05); } } if (it.y > Hh + 20) it.dead = true; });
-          items = items.filter((i) => !i.dead);
-        }
-        const sk = g.createLinearGradient(0, 0, 0, Hh); sk.addColorStop(0, '#07133a'); sk.addColorStop(1, '#1b47c9'); g.fillStyle = sk; g.fillRect(0, 0, W, Hh);
-        g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 24; i++) g.fillRect((i * 97) % W, (i * 61 + t * 12) % Hh, 2, 2);
-        items.forEach((it) => { if (it.rock) { g.fillStyle = '#5a6a9a'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(it.x - 12, it.y + 8); g.lineTo(it.x - 8, it.y - 10); g.lineTo(it.x + 6, it.y - 12); g.lineTo(it.x + 13, it.y + 4); g.lineTo(it.x + 2, it.y + 12); g.closePath(); g.fill(); g.stroke(); } else { g.fillStyle = PAPER; star(it.x, it.y, 13); } });
-        g.fillStyle = SKY; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(bx - 28, Hh - 40); g.lineTo(bx + 28, Hh - 40); g.lineTo(bx + 20, Hh - 16); g.lineTo(bx - 20, Hh - 16); g.closePath(); g.fill(); g.stroke();
-        g.fillStyle = PAPER; g.font = '700 15px DM Sans,sans-serif'; g.textAlign = 'right'; g.fillText('Vidas: ' + lives, W - 8, 22);
-        if (!started && !over) overlay(g, W, Hh, 'Atrapa estrellas', 'Mueve la canasta para empezar');
-        if (over) overlay(g, W, Hh, 'Fin del juego', `Atrapaste ${score} estrellas`);
-      });
-      startBtn(ctx.root, 'Reiniciar', reset); reset();
-    }
-  });
 
-  /* ---------- Topos ---------- */
-  A.register({
-    id: 'topos', name: 'Atrapa al topo', cat: 'Reflejos', bg: BG.pale,
-    desc: 'Toca los topos antes de que se escondan.', how: 'Tienes 30 segundos. Cada topo que toques suma un punto. Cada vez salen más rápido.',
-    icon: '<ellipse cx="36" cy="54" rx="22" ry="8" fill="#0a1b4d"/><path d="M20 54c0-20 6-30 16-30s16 10 16 30z" fill="#2f6bff"/><circle cx="30" cy="38" r="2.5" fill="#f1f6ff" stroke="none"/><circle cx="42" cy="38" r="2.5" fill="#f1f6ff" stroke="none"/><ellipse cx="36" cy="44" rx="4" ry="3" fill="#9cc9ff"/>',
-    start(ctx) {
-      const root = ctx.root; let score, t, active, playing;
-      const info = h('div', 'stat', 'Tiempo: 30'), bd = h('div', 'grid-b'), msg = h('div', 'msg'), go = h('button', 'btn', 'Empezar');
-      const size = Math.min(360, window.innerWidth - 40); bd.style.cssText = `grid-template-columns:repeat(3,1fr);width:${size}px;gap:10px`;
-      const holes = [...Array(9)].map((_, i) => { const b = h('button'); b.style.cssText = `aspect-ratio:1;border-radius:50%;border:3px solid #0a1b4d;background:radial-gradient(circle at 50% 70%,#0d2260 55%,#cfe1ff 56%);position:relative;overflow:hidden`; b.setAttribute('aria-label', 'Agujero ' + (i + 1)); b.onclick = () => hit(i); bd.appendChild(b); return b; });
-      root.append(info, bd, msg, go);
-      const show = () => { holes.forEach((b) => { b.innerHTML = ''; }); if (active >= 0) holes[active].innerHTML = '<span style="position:absolute;inset:18% 14% 0;background:#2f6bff;border:3px solid #0a1b4d;border-radius:50% 50% 0 0;display:grid;place-items:center;font-size:1.6rem;color:#f1f6ff">••</span>'; };
-      const hit = (i) => { if (!playing || i !== active) return; score++; ctx.setScore(score); ctx.beep(700, .05); active = -1; show(); };
-      const tick = () => { if (!playing) return; let n; do { n = rnd(9); } while (n === active); active = n; show(); ctx.later(tick, Math.max(380, 900 - score * 22)); };
-      go.onclick = () => { score = 0; t = 30; playing = true; active = -1; ctx.setScore(0); msg.textContent = ''; go.disabled = true; info.textContent = 'Tiempo: 30'; tick(); };
-      ctx.timer(() => { if (!playing) return; t--; info.textContent = 'Tiempo: ' + t; if (t <= 0) { playing = false; active = -1; show(); go.disabled = false; go.textContent = 'Otra vez'; msg.textContent = `¡Atrapaste ${score} topos!`; msg.className = 'msg ok'; ctx.record(score); } }, 1000);
-    }
-  });
 
-  /* ---------- Reflejos ---------- */
-  A.register({
-    id: 'reflejos', name: 'Prueba de reflejos', cat: 'Reflejos', bg: BG.cyan, lower: true, fmt: (n) => n + ' ms', fmtScore: (n) => n + ' ms',
-    desc: '¿Qué tan rápida eres?', how: 'Espera a que el cuadro cambie de color y toca lo más rápido que puedas. Son 5 intentos; se promedia tu tiempo. Si tocas antes, ese intento no cuenta.',
-    icon: '<circle cx="36" cy="38" r="24" fill="#f1f6ff"/><path d="M36 38V22M36 38l10 6" fill="none" stroke-width="4"/><path d="M30 10h12" fill="none" stroke-width="5"/>',
-    start(ctx) {
-      const root = ctx.root; let round = 0, times = [], state = 'idle', tStart = 0, to;
-      const box = h('button'); box.style.cssText = 'width:min(420px,92vw);height:260px;border:3px solid #0a1b4d;border-radius:18px;font:800 1.4rem var(--serif);box-shadow:4px 4px 0 #0a1b4d;color:#f1f6ff;background:#1b47c9';
-      const msg = h('div', 'msg'); root.append(box, msg); ctx.cleanup(() => clearTimeout(to));
-      const set = (bg, text) => { box.style.background = bg; box.style.color = bg === '#f1f6ff' ? '#0a1b4d' : '#f1f6ff'; box.textContent = text; };
-      const wait = () => { state = 'wait'; set('#0a1b4d', 'Espera…'); to = setTimeout(() => { state = 'go'; tStart = performance.now(); set('#f1f6ff', '¡Ahora!'); }, 1200 + rnd(2800)); };
-      set('#1b47c9', 'Toca para empezar'); ctx.setScore(0);
-      box.onpointerdown = (e) => {
-        e.preventDefault();
-        if (state === 'idle' || state === 'done') { round = 0; times = []; msg.textContent = ''; wait(); }
-        else if (state === 'wait') { clearTimeout(to); state = 'idle'; set('#d6404a', 'Muy pronto. Toca para repetir'); }
-        else if (state === 'go') {
-          const ms = Math.round(performance.now() - tStart); times.push(ms); round++; msg.textContent = `${ms} ms`; msg.className = 'msg';
-          if (round < 5) { set('#2f6bff', `${ms} ms · toca para seguir (${round}/5)`); state = 'idle2'; } else { const avg = Math.round(times.reduce((a, b) => a + b) / 5); ctx.setScore(avg); ctx.record(avg); msg.textContent = `Promedio: ${avg} ms`; msg.className = 'msg ok'; set('#1b47c9', 'Toca para jugar otra vez'); state = 'done'; }
-        } else if (state === 'idle2') wait();
-      };
-    }
-  });
 
   /* ---------- Simón ---------- */
   A.register({

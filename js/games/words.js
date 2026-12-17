@@ -197,29 +197,4 @@
     }
   });
 
-  /* ---------- Adivina el número ---------- */
-  A.register({
-    id: 'adivina', name: 'Adivina el número', cat: 'Palabras', bg: BG.sky, lower: true,
-    desc: 'Piensa cuál es entre el 1 y el 100.', how: 'Escribe un número y te diré si el secreto es mayor o menor. Gana quien lo encuentre con menos intentos.',
-    icon: '<circle cx="36" cy="36" r="24" fill="#2f6bff"/><text x="36" y="46" font-size="28" font-weight="800" fill="#f1f6ff" stroke="none" text-anchor="middle">42</text>',
-    start(ctx) {
-      const root = ctx.root;
-      function run() {
-        root.innerHTML = ''; const secret = 1 + rnd(100); let tries = 0, lo = 1, hi = 100, over = false; ctx.setScore(0);
-        const range = h('div', 'stat'), inp = h('input', 'txt'), go = h('button', 'btn', 'Probar'), msg = h('div', 'msg'), log = h('div', 'row');
-        inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = 1; inp.max = 100; inp.placeholder = '¿Cuál es?'; inp.style.width = '140px';
-        const row = h('div', 'row'); row.append(inp, go); root.append(range, row, msg, log);
-        const upd = () => { range.textContent = `Está entre ${lo} y ${hi}`; }; upd(); inp.focus();
-        const play = () => {
-          if (over) return; const n = parseInt(inp.value, 10); inp.value = '';
-          if (!(n >= 1 && n <= 100)) { msg.textContent = 'Escribe un número del 1 al 100'; msg.className = 'msg bad'; return; }
-          tries++; ctx.setScore(tries);
-          if (n === secret) { over = true; msg.textContent = `¡Era el ${secret}! Lo lograste en ${tries} intentos.`; msg.className = 'msg ok'; ctx.record(tries); const b = h('button', 'btn', 'Otra vez'); b.onclick = run; root.appendChild(b); }
-          else { if (n < secret) { lo = Math.max(lo, n + 1); msg.textContent = `${n}: es mayor ↑`; } else { hi = Math.min(hi, n - 1); msg.textContent = `${n}: es menor ↓`; } msg.className = 'msg'; upd(); inp.focus(); }
-        };
-        go.onclick = play; inp.onkeydown = (e) => { if (e.key === 'Enter') play(); };
-      }
-      run();
-    }
-  });
 })();

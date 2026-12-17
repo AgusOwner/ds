@@ -97,46 +97,7 @@
     }
   });
 
-  /* ---------- 44. Memoria de números ---------- */
-  A.register({
-    id: 'digitos', name: 'Memoria de números', cat: 'Reflejos', bg: BG.pale,
-    desc: '¿Cuántos dígitos puedes recordar?', how: 'Se muestra un número unos segundos. Cuando desaparezca, escríbelo. Cada acierto añade un dígito más.',
-    icon: '<text x="36" y="32" font-size="18" font-weight="800" fill="#2f6bff" stroke="none" text-anchor="middle">4 8 1</text><text x="36" y="56" font-size="18" font-weight="800" fill="#0a1b4d" stroke="none" text-anchor="middle">? ? ?</text>',
-    start(ctx) {
-      const root = ctx.root;
-      function run() {
-        root.innerHTML = ''; let n = 3, best = 0; ctx.setScore(0);
-        const lab = h('div', 'stat'), num = h('div'), inp = h('input', 'txt'), ok = h('button', 'btn', 'Comprobar'), msg = h('div', 'msg'); num.style.cssText = 'font:800 3rem var(--serif);letter-spacing:.12em;min-height:4.2rem;word-break:break-all;text-align:center'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.style.cssText = 'font-size:1.6rem;text-align:center;width:min(300px,86vw)';
-        const row = h('div', 'row'); row.append(inp, ok); root.append(lab, num, row, msg); let code = '', accept = false;
-        const round = () => { code = ''; for (let i = 0; i < n; i++) code += i ? rnd(10) : 1 + rnd(9); lab.textContent = `${n} dígitos`; num.textContent = code; inp.value = ''; inp.disabled = true; ok.disabled = true; accept = false; msg.textContent = 'Memoriza…'; msg.className = 'msg'; ctx.later(() => { num.textContent = '• '.repeat(n).trim(); inp.disabled = false; ok.disabled = false; accept = true; msg.textContent = 'Ahora escríbelo'; inp.focus(); }, 1100 + n * 450); };
-        const check = () => { if (!accept) return; accept = false; if (inp.value.trim() === code) { best = n; ctx.setScore(n); ctx.record(n); n++; msg.textContent = '¡Correcto!'; msg.className = 'msg ok'; ctx.later(round, 700); } else { num.textContent = code; msg.textContent = `Era ${code}. Llegaste a ${best} dígitos`; msg.className = 'msg bad'; const b = h('button', 'btn', 'Otra vez'); b.onclick = run; root.appendChild(b); } };
-        ok.onclick = check; inp.onkeydown = (e) => { if (e.key === 'Enter') check(); }; round();
-      }
-      run();
-    }
-  });
 
-  /* ---------- 45. Bingo ---------- */
-  A.register({
-    id: 'bingo', name: 'Bingo', cat: 'Mesa', bg: BG.blue, lower: true, fmt: (n) => n + ' bolas', fmtScore: (n) => n,
-    desc: 'Marca los números que van saliendo.', how: 'Cada pocos segundos sale una bola. Si tienes ese número en tu cartón, tócalo. Completa una fila, columna o diagonal con los menos números posibles.',
-    icon: '<circle cx="36" cy="36" r="24" fill="#f1f6ff"/><text x="36" y="45" font-size="26" font-weight="800" fill="#2f6bff" stroke="none" text-anchor="middle">B7</text>',
-    start(ctx) {
-      const root = ctx.root;
-      function run() {
-        root.innerHTML = ''; const L = 'BINGO', card = [...Array(5)].map((_, c) => shuffle([...Array(15)].map((_, i) => c * 15 + i + 1)).slice(0, 5)); const rows = [...Array(5)].map((_, r) => card.map((col) => col[r])); rows[2][2] = 0;
-        const mk = rows.map((r) => r.map((v) => v === 0)); const bag = shuffle([...Array(75)].map((_, i) => i + 1)); const called = new Set(); let last = null, over = false, ballN = 0; ctx.setScore(0);
-        const ball = h('div'); ball.style.cssText = `width:96px;height:96px;border-radius:50%;border:3px solid ${INK};background:${PAPER};display:grid;place-items:center;font:800 1.8rem var(--serif);box-shadow:3px 3px 0 ${INK}`; ball.textContent = '…';
-        const hist = h('div', 'row'); hist.style.maxWidth = '420px'; const bd = h('div'); const size = Math.min(360, window.innerWidth - 30); bd.style.cssText = `display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:${size}px`; const msg = h('div', 'msg'), nw = h('button', 'btn alt', 'Nuevo cartón'); nw.onclick = run; root.append(ball, hist, bd, msg, nw);
-        const draw = () => { bd.innerHTML = ''; [...L].forEach((ch) => { const d = h('div', '', ch); d.style.cssText = 'text-align:center;font:800 1.3rem var(--serif);color:#1b47c9'; bd.appendChild(d); }); rows.forEach((r, i) => r.forEach((v, j) => { const b = h('button', 'cellb', v || '★'); b.style.cssText = `font-size:${size / 5 * .36}px;background:${mk[i][j] ? COB : '#fff'};color:${mk[i][j] ? '#fff' : INK};border-radius:10px`; b.onclick = () => tap(i, j); bd.appendChild(b); })); };
-        const win = () => { const T = (f) => f(); for (let i = 0; i < 5; i++) { if (mk[i].every(Boolean)) return true; if (mk.every((r) => r[i])) return true; } return mk.every((r, i) => r[i]) || mk.every((r, i) => r[4 - i]); };
-        const tap = (i, j) => { if (over || !rows[i][j] || mk[i][j]) return; if (!called.has(rows[i][j])) { ctx.toast('Ese número aún no ha salido'); return; } mk[i][j] = true; draw(); if (win()) { over = true; ctx.setScore(ballN); ctx.record(ballN); msg.textContent = `¡BINGO! con ${ballN} bolas`; msg.className = 'msg ok'; } };
-        const draw1 = () => { if (over) return; if (!bag.length) { over = true; msg.textContent = 'Se acabaron las bolas'; return; } const n = bag.pop(); called.add(n); ballN++; last = n; ball.textContent = L[Math.floor((n - 1) / 15)] + n; ctx.setScore(ballN); hist.innerHTML = ''; [...called].slice(-8, -1).forEach((v) => hist.appendChild(h('span', 'stat', v))); };
-        ctx.timer(() => { if (rows && document.body.contains(bd)) draw1(); }, 3000); draw1(); draw();
-      }
-      run();
-    }
-  });
 
   /* ---------- 46. Gemas ---------- */
   A.register({
@@ -188,27 +149,6 @@
     }
   });
 
-  /* ---------- 48. Cuenta rápido ---------- */
-  A.register({
-    id: 'cuenta', name: 'Cuenta rápido', cat: 'Reflejos', bg: BG.sky,
-    desc: 'Cuenta los puntos antes de que desaparezcan.', how: 'Los puntos aparecen un instante. Elige cuántos viste. Son 10 rondas y cada vez hay más puntos.',
-    icon: '<circle cx="22" cy="22" r="5" fill="#2f6bff"/><circle cx="46" cy="18" r="5" fill="#2f6bff"/><circle cx="36" cy="38" r="5" fill="#2f6bff"/><circle cx="18" cy="52" r="5" fill="#2f6bff"/><circle cx="54" cy="50" r="5" fill="#2f6bff"/>',
-    start(ctx) {
-      const root = ctx.root;
-      function run() {
-        root.innerHTML = ''; let r = 0, pts = 0, n = 0; ctx.setScore(0);
-        const info = h('div', 'stat'), box = h('div'), opts = h('div', 'row'), msg = h('div', 'msg'); const size = Math.min(340, window.innerWidth - 30); box.style.cssText = `position:relative;width:${size}px;height:${size * .75}px;background:#0d2260;border:3px solid ${INK};border-radius:14px`; root.append(info, box, opts, msg);
-        const round = () => {
-          r++; info.textContent = `Ronda ${r} de 10`; n = 3 + Math.floor(r * .9) + rnd(3); box.innerHTML = ''; opts.innerHTML = ''; msg.textContent = '';
-          const pts2 = []; let guard = 0; while (pts2.length < n && guard++ < 500) { const x = 6 + Math.random() * 88, y = 8 + Math.random() * 84; if (pts2.every(([a, b2]) => Math.hypot(a - x, (b2 - y) * .75) > 9)) pts2.push([x, y]); } n = pts2.length;
-          pts2.forEach(([x, y]) => { const d = h('i'); d.style.cssText = `position:absolute;left:${x}%;top:${y}%;width:16px;height:16px;margin:-8px;border-radius:50%;background:${PAPER}`; box.appendChild(d); });
-          ctx.later(() => { box.innerHTML = '<span style="position:absolute;inset:0;display:grid;place-items:center;color:#9cc9ff;font:800 2.4rem var(--serif)">¿Cuántos?</span>'; const set = new Set([n]); while (set.size < 4) set.add(Math.max(1, n + rnd(7) - 3)); shuffle([...set]).forEach((v) => { const b = h('button', 'btn alt', v); b.style.minWidth = '64px'; b.onclick = () => { if (opts.dataset.done) return; opts.dataset.done = 1; if (v === n) { pts++; ctx.setScore(pts); msg.textContent = '¡Correcto!'; msg.className = 'msg ok'; } else { msg.textContent = `Eran ${n}`; msg.className = 'msg bad'; } ctx.later(() => { if (r < 10) { delete opts.dataset.done; round(); } else { box.innerHTML = ''; opts.innerHTML = ''; msg.textContent = `Terminaste: ${pts} de 10`; msg.className = 'msg ok'; ctx.record(pts); const a = h('button', 'btn', 'Otra vez'); a.onclick = run; opts.appendChild(a); } }, 900); }; opts.appendChild(b); }); }, 900 + n * 40);
-        };
-        round();
-      }
-      run();
-    }
-  });
 
   /* ---------- 49. Teclas de piano ---------- */
   A.register({
@@ -233,24 +173,4 @@
     }
   });
 
-  /* ---------- 50. Pixel art ---------- */
-  A.register({
-    id: 'pixel', name: 'Pixel art', cat: 'Ingenio', bg: BG.cyan,
-    desc: 'Dibuja pixel a pixel y guárdalo.', how: 'Elige un color y toca o arrastra sobre la cuadrícula. Con la goma borras. Cuando termines, pulsa “Guardar imagen”.',
-    icon: '<rect x="10" y="10" width="52" height="52" rx="4" fill="#f1f6ff"/><rect x="22" y="22" width="14" height="14" fill="#2f6bff"/><rect x="36" y="36" width="14" height="14" fill="#9cc9ff"/><rect x="36" y="22" width="14" height="14" fill="#0a1b4d"/>',
-    start(ctx) {
-      const root = ctx.root, N = 16, PAL = ['#0a1b4d', '#1b47c9', '#2f6bff', '#00a6d6', '#9cc9ff', '#cfe1ff', '#6a5cff', '#f1f6ff', '#d6404a', '#1f9d6b'], KEY = 'antonia.pixel';
-      let col = '#2f6bff', draw = false, data; try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!data || data.length !== N * N) data = Array(N * N).fill('');
-      const size = Math.min(384, window.innerWidth - 24), cs = size / N; const bd = h('div'); bd.style.cssText = `display:grid;grid-template-columns:repeat(${N},1fr);width:${size}px;height:${size}px;border:3px solid ${INK};background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:4px 4px 0 ${INK}`;
-      const cells = data.map((v, i) => { const d = h('div'); d.style.cssText = `background:${v || ((Math.floor(i / N) + i) % 2 ? '#f4f8ff' : '#e6eefc')}`; bd.appendChild(d); return d; });
-      const paint = (i, v) => { data[i] = v; cells[i].style.background = v || ((Math.floor(i / N) + i) % 2 ? '#f4f8ff' : '#e6eefc'); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
-      const at = (e) => { const r = bd.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / cs), y = Math.floor((e.clientY - r.top) / cs); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
-      const act = (e) => { const i = at(e); if (i >= 0) paint(i, col === 'erase' ? '' : col); };
-      bd.addEventListener('pointerdown', (e) => { draw = true; bd.setPointerCapture(e.pointerId); act(e); }); bd.addEventListener('pointermove', (e) => { if (draw) act(e); }); bd.addEventListener('pointerup', () => { draw = false; });
-      const pal = h('div', 'row'); const mk = () => { pal.innerHTML = ''; [...PAL, 'erase'].forEach((p) => { const b = h('button', '', p === 'erase' ? '⌫' : ''); b.style.cssText = `width:36px;height:36px;border-radius:50%;border:3px solid ${p === col ? '#fff' : INK};outline:${p === col ? '3px solid ' + INK : 'none'};background:${p === 'erase' ? '#fff' : p};font-weight:800`; b.setAttribute('aria-label', p === 'erase' ? 'Goma' : 'Color'); b.onclick = () => { col = p; mk(); }; pal.appendChild(b); }); }; mk();
-      const row = h('div', 'row'), clr = h('button', 'btn alt', 'Borrar todo'), sv = h('button', 'btn', 'Guardar imagen'); row.append(clr, sv); root.append(bd, pal, row);
-      clr.onclick = () => { data.forEach((_, i) => paint(i, '')); };
-      sv.onclick = () => { const cv = document.createElement('canvas'); cv.width = cv.height = N * 20; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); data.forEach((v, i) => { if (v) { g.fillStyle = v; g.fillRect((i % N) * 20, Math.floor(i / N) * 20, 20, 20); } }); const a = document.createElement('a'); a.download = 'mi-dibujo.png'; a.href = cv.toDataURL('image/png'); a.click(); ctx.toast('Imagen guardada'); };
-    }
-  });
 })();
