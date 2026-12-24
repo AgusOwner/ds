@@ -1976,7 +1976,12 @@ window.Baile = (function(){
   function marco(ts){
     if (!activo) return; raf = requestAnimationFrame(marco);
     const dt = Math.min(.05, ultimo ? (ts - ultimo) / 1000 : 0); ultimo = ts; t += dt;
-    if (!listo) return;
+    if (!listo) {
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
+      cx.setTransform(new DOMMatrix().scale(dpr * K)); cx.textAlign = "center"; cx.fillStyle = "#a9c0ee"; cx.font = "600 15px 'Helvetica Neue',Arial,sans-serif";
+      cx.fillText("Aquí van a bailar ustedes dos", SW / 2, SH / 2 - 6); cx.font = "500 12px 'Helvetica Neue',Arial,sans-serif"; cx.fillText("Muy pronto", SW / 2, SH / 2 + 16);
+      return;
+    }
     const q = Math.min(1, dt * 5);
     A.x += (-dist / 2 - A.x) * q; B.x += (dist / 2 - B.x) * q;
     A.lean += (leanObj - A.lean) * q; B.lean += (-leanObj - B.lean) * q;

@@ -1,10 +1,8 @@
 // Service worker: primero internet (para ver siempre lo más nuevo), y si no hay conexión usa lo guardado.
-const CACHE = "app-antonia-v3";
+const CACHE = "app-antonia-v4";
 const BASE = [
   "./", "./index.html", "./games.html", "./manifest.json", "./listas.json",
   "./icon-192.png", "./icon-512.png",
-  "./baile/chica_cuerpo.png", "./baile/chica_manoL.png", "./baile/chica_manoR.png",
-  "./baile/chico_brazoL.png", "./baile/chico_brazoR.png", "./baile/chico_cuerpo.png"
 ];
 
 self.addEventListener("install", (e) => {
