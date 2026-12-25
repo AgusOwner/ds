@@ -278,7 +278,7 @@
   A.register({
     id: 'cocina3d', name: 'Cocina 3D', cat: 'Cocina', bg: '#9cc9ff',
     desc: 'Camina por la cocina como chef, pica, cocina y sirve a tus clientes.',
-    how: 'Mueve a Antonia con el joystick (o con las flechas / WASD). Toca el botón de la mano (o la barra espaciadora) para tomar, poner y servir. Toma ingredientes de las cajas, pícalos en la tabla, cocínalos si hace falta, arma el plato en la mesa azul y llévaselo a la mesa del cliente antes de que se aburra. Cuando termine de comer, limpia su mesa para cobrar la propina. Si te quedas sin saber qué hacer, el lugar al que debes ir se ilumina. Cada vez que subes de nivel avanzas por Chile, de norte a sur, y cambia la cocina y los platos. Vigila la barra de cocción: amarilla es jugoso, verde es a punto (¡paga más!) y café es bien cocido; si se pasa se quema y se prende fuego, que se apaga con las manos libres. En la tabla puedes deslizar el dedo para picar más rápido, y un toque final de cilantro o limón sube el pago. Con las monedas puedes mejorar el local o cambiar la ropa de Antonia en el vestidor. Ojo con el quiltro y con los temblores.',
+    how: 'Mueve a Antonia con el joystick (o con las flechas / WASD). Toca el botón de la mano (o la barra espaciadora) para tomar, poner y servir. Toma ingredientes de las cajas, pícalos en la tabla, cocínalos si hace falta, arma el plato en la mesa azul y llévaselo a la mesa del cliente antes de que se aburra. Cuando termine de comer, limpia su mesa para cobrar la propina. Si te quedas sin saber qué hacer, el lugar al que debes ir se ilumina. Cada vez que subes de nivel avanzas por Chile, de norte a sur, y cambia la cocina y los platos. Vigila la barra de cocción: amarilla es jugoso, verde es a punto (¡paga más!) y café es bien cocido; si se pasa se quema y se prende fuego, que se apaga con las manos libres. En la tabla puedes deslizar el dedo para picar más rápido, y un toque final de cilantro o limón sube el pago. Con las monedas puedes mejorar el local o cambiar la ropa de Antonia en el vestidor. Ojo con Babita, la perrita, y con los temblores.',
     icon: '<path d="M16 34q-8-2-8-11t10-9q2-7 12-7t12 7q10 0 10 9t-8 11z" fill="#f1f6ff"/><rect x="18" y="34" width="32" height="20" rx="3" fill="#2f6bff"/><path d="M26 34v20M42 34v20" fill="none" stroke-width="2"/><path d="M12 60h44" stroke-width="4"/>',
     start(ctx) {
       if (!document.getElementById('c3-css')) { const st = document.createElement('style'); st.id = 'c3-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -1392,7 +1392,7 @@
           function mostrarTurno() {
             const nuevas = RECS.filter((r) => r.lvl === S.level);
             let pasos = S.visto ? '' : `<div class="pasos"><div><span>🕹️</span>Mueve a Antonia con el joystick de la izquierda (o con las flechas).</div><div><span>✋</span>El botón de la mano toma y deja cosas en la estación que tienes enfrente.</div><div><span>🔪</span>Deja el ingrediente en la tabla y quédate cerca: se pica solo.</div><div><span>🍳</span>La estufa y el horno cocinan, pero ¡no los dejes quemar!</div><div><span>🍽️</span>Arma el plato en la mesa azul y llévaselo al cliente en su mesa. Cuando se vaya, límpiala: deja propina.</div><div><span>💡</span>Si no sabes qué hacer, espera: el lugar al que ir se ilumina.</div></div>`;
-            const nt = []; if (S.visto && S.turnos >= 1 && !S.vp) nt.push('<div><span>🐕</span>El quiltro te sigue por la cocina… y a veces roba un ingrediente. ¡Corre y atrápalo!</div>'); if (S.turnos >= 1 && !S.vc) nt.push('<div><span>⭐</span>Mira la barra de cocción: <b>verde = a punto</b> y paga más. Si te pasas, se quema y se prende fuego: apágalo con las manos libres.</div>'); if (S.level >= 2 && !S.vq) nt.push('<div><span>🌎</span>¡En Chile tiembla! Si suena el aviso, agárrate: las cosas de las mesas resbalan y la paciencia se detiene un momento.</div>');
+            const nt = []; if (S.visto && S.turnos >= 1 && !S.vp) nt.push('<div><span>🐕</span>Babita, la perrita, te sigue por la cocina… y a veces roba un ingrediente. ¡Corre y atrápala!</div>'); if (S.turnos >= 1 && !S.vc) nt.push('<div><span>⭐</span>Mira la barra de cocción: <b>verde = a punto</b> y paga más. Si te pasas, se quema y se prende fuego: apágalo con las manos libres.</div>'); if (S.level >= 2 && !S.vq) nt.push('<div><span>🌎</span>¡En Chile tiembla! Si suena el aviso, agárrate: las cosas de las mesas resbalan y la paciencia se detiene un momento.</div>');
             if (nt.length) { pasos += `<div class="pasos">${nt.join('')}</div>`; if (S.turnos >= 1) S.vp = true; if (S.level >= 2) S.vq = true; if (S.turnos >= 1) S.vc = true; }
             const o = overlay(`<div class="tarj"><p class="peq">${z.emo} ${z.nom} · ${z.lugar}</p><h2>Turno ${S.turnos + 1} · Nivel ${S.level}</h2><p>Meta: <b>${G.goal} monedas</b> en ${A.util.fmtTime(durTurno(S.level))}</p>${pasos}<p class="peq">${S.level === 1 ? 'Recetas de este nivel' : 'Recetas nuevas'}</p><div class="rl">${nuevas.map((r) => `<div>${dishImg(r)}<b>${r.name}</b><small class="ing">${rtxt(r)}</small></div>`).join('')}</div><div class="fila tres"><button class="go sec rcet">📖 Recetario</button><button class="go sec vest">👗 Vestidor</button><button class="go sec mejo">🛠 Mejorar · 🪙 <span class="mn2">${S.coins}</span></button><button class="go ya">¡A cocinar!</button></div></div>`, true);
             o.querySelector('.ya').onclick = () => { S.visto = true; guardar(); o.remove(); cuenta(); };
@@ -1653,7 +1653,7 @@
           if (enProceso.length) { const s = masCerca(enProceso); return paso(s, s.type === 'tabla' ? '🔪 Quédate cerca de la tabla: se está picando' : s.item.q === 'jugoso' ? '⏳ Casi: espera a que se ponga verde (¡a punto!) para ganar más' : '⏳ Espera: se está cocinando', '', { espera: true }); }
           return null;
         }
-        const pasoPerro = () => paso(perroSt, `🐕 ¡El quiltro se llevó ${NOM[D.item.id].toLowerCase()}! Atrápalo`, 'atraparlo');
+        const pasoPerro = () => paso(perroSt, `🐕 ¡Babita se llevó ${NOM[D.item.id].toLowerCase()}! Atrápala`, 'atraparlo');
         const siguientePaso = () => (D.item ? pasoPerro() : G.held ? pasoConItem(G.held) : pasoLibre());
 
         let acumGuia = 0;
@@ -1698,19 +1698,19 @@
           flechaEl.classList.toggle('on', GU.q && !cerca && !hay.espera && flechaBorde(hay.st));
         }
 
-        /* ---------- el quiltro: sigue a Antonia y a veces roba un ingrediente ---------- */
+        /* ---------- Babita, la perrita: sigue a Antonia y a veces roba un ingrediente ---------- */
         function hacerPerro() {
           const g = new THREE.Group(), cu = new THREE.Group(); g.add(cu);
-          const pel = lam(0xc99a5b), osc = lam(0x7a4a22), bco = lam(0xf1ece0), azul = lam(0x2f6bff), neg = lam(0x1a1a22);
-          cu.add(box(.46, .4, .92, pel, 0, .58, 0), box(.47, .22, .34, bco, 0, .5, .3), box(.48, .16, .34, osc, 0, .74, -.18));
+          const pel = lam(0x17171d), osc = lam(0x0c0c11), hoc = lam(0x2a2a33), bco = lam(0xf5f7fb), azul = lam(0x2f6bff), neg = lam(0x050507), ojo = lam(0xf2c14e);
+          cu.add(box(.46, .4, .92, pel, 0, .58, 0), box(.47, .22, .34, pel, 0, .5, .3), box(.48, .16, .34, osc, 0, .74, -.18));
           const cab = new THREE.Group(); cab.position.set(0, .88, .52); cu.add(cab);
-          cab.add(box(.4, .38, .4, pel, 0, 0, 0), box(.24, .2, .26, bco, 0, -.09, .26), box(.1, .07, .06, neg, 0, -.03, .4), box(.42, .12, .2, osc, 0, .17, -.08));
-          cab.add(sph(.045, neg, -.11, .05, .2), sph(.045, neg, .11, .05, .2));
+          cab.add(box(.4, .38, .4, pel, 0, 0, 0), box(.24, .2, .26, hoc, 0, -.09, .26), box(.1, .07, .06, neg, 0, -.03, .4), box(.42, .12, .2, osc, 0, .17, -.08));
+          cab.add(sph(.05, ojo, -.11, .05, .2), sph(.05, ojo, .11, .05, .2));
           const o1 = box(.1, .28, .2, osc, -.24, .0, -.05), o2 = box(.1, .28, .2, osc, .24, .0, -.05); o1.rotation.z = .35; o2.rotation.z = -.35; cab.add(o1, o2);
           cu.add(box(.5, .08, .46, azul, 0, .74, .38)); const bd = cyl(0, .13, .16, azul, 3, 0, .62, .64); bd.rotation.x = Math.PI; cu.add(bd);
           const cola = new THREE.Group(); cola.position.set(0, .8, -.46); cola.add(box(.09, .09, .4, osc, 0, .08, -.18)); cu.add(cola);
-          const patas = [[-.15, .36], [.15, .36], [-.15, -.34], [.15, -.34]].map(([x, z]) => { const pg = new THREE.Group(); pg.position.set(x, .4, z); pg.add(box(.13, .4, .14, pel, 0, -.2, 0), box(.14, .08, .18, bco, 0, -.38, .02)); cu.add(pg); return pg; });
-          const nm = sprite(etiqueta('Quiltro', { size: 30, bg: '#bfe0ff' }), 1.3, .49, 1.75); g.add(nm);
+          const patas = [[-.15, .36], [.15, .36], [-.15, -.34], [.15, -.34]].map(([x, z]) => { const pg = new THREE.Group(); pg.position.set(x, .4, z); pg.add(box(.13, .4, .14, pel, 0, -.2, 0), box(.145, .17, .15, bco, 0, -.315, 0), box(.15, .08, .2, bco, 0, -.38, .03)); cu.add(pg); return pg; });
+          const nm = sprite(etiqueta('Babita', { size: 30, bg: '#bfe0ff' }), 1.3, .49, 1.75); g.add(nm);
           g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
           g.add(blobSombra(.7)); g.userData = { cu, cab, cola, patas, o1, o2 };
           return g;
@@ -1757,7 +1757,7 @@
           else { const i = s2.items.indexOf(o.it); if (i < 0) return false; s2.items.splice(i, 1); redibujarMesa(s2); }
           D.item = o.it; D.st0 = s2; D.tHuye = 0; D.tWp = 0; D.wp = null; D.estado = 'huye';
           D.bocaG = itemMesh(o.it); D.bocaG.scale.setScalar(.5); D.bocaG.position.set(0, -.16, .46); D.mesh.userData.cab.add(D.bocaG);
-          ladrar(); toast('¡El quiltro se llevó ' + NOM[o.it.id].toLowerCase() + '!'); return true;
+          ladrar(); toast('¡Babita se llevó ' + NOM[o.it.id].toLowerCase() + '!'); return true;
         }
         function devolverItem(it, s2) {
           if (s2.type === 'tabla' && !s2.item && it.st !== 'cooked') { s2.item = it; ponerMesh(s2, it); return 'a su tabla'; }
@@ -1868,10 +1868,10 @@
             vel = moverPerro(D.wp.x, D.wp.z, 4.1, dt);
             if (vivo && Math.hypot(p.x - D.x, p.z - D.z) < 1.05) {
               const it = D.item, donde = devolverItem(it, D.st0); soltarBoca(); D.item = null;
-              toast(donde ? '¡Lo atrapaste! ' + NOM[it.id] + ' vuelve ' + donde : '¡Lo atrapaste, pero ya no hay dónde ponerlo!');
+              toast(donde ? '¡La atrapaste! ' + NOM[it.id] + ' vuelve ' + donde : '¡La atrapaste, pero ya no hay dónde ponerlo!');
               confeti(D.x, 1.6, D.z, ['✨', '🐕', '⭐'], 7); ladrar(); D.estado = 'sigue'; D.cd = 32 + Math.random() * 20; D.st0 = null;
             } else if (D.tHuye > 9) {
-              soltarBoca(); toast('¡El quiltro se comió ' + NOM[D.item.id].toLowerCase() + '!'); confeti(D.x, 1.6, D.z, ['😋', '💨'], 5); D.item = null; D.estado = 'sigue'; D.cd = 32 + Math.random() * 20; D.st0 = null;
+              soltarBoca(); toast('¡Babita se comió ' + NOM[D.item.id].toLowerCase() + '!'); confeti(D.x, 1.6, D.z, ['😋', '💨'], 5); D.item = null; D.estado = 'sigue'; D.cd = 32 + Math.random() * 20; D.st0 = null;
             }
           }
           D.sit += (((D.estado === 'sigue' && D.quieto > 1.2) ? 1 : 0) - D.sit) * (1 - Math.exp(-6 * dt));
