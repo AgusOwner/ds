@@ -1,7 +1,7 @@
 /* Pantalla principal y pantalla de juego */
 (function () {
   const A = Antonia, $ = (id) => document.getElementById(id);
-  const CATS = ['Todos', 'Ingenio', 'Palabras', 'Mesa', 'Arcade', 'Reflejos', 'Favoritos'];
+  const CATS = ['Todos', 'Ingenio', 'Palabras', 'Mesa', 'Arcade', 'Reflejos', 'Cocina', 'Favoritos'];
   let cat = 'Todos', q = '', ctx = null, current = null;
 
   function saludo() {
