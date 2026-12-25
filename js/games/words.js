@@ -103,11 +103,11 @@
       const root = ctx.root; let round = 0, total = 0;
       function run() {
         root.innerHTML = ''; const phrase = pick(FRASES); let t0 = 0, done = false;
-        const info = h('div', 'stat', `Frase ${round + 1} de 3`), box = h('div', 'panel'), inp = h('input', 'txt'), msg = h('div', 'msg');
+        const info = h('div', 'stat', `Frase ${round + 1} de 3`), box = h('div', 'panel'), inp = h('input', 'txt'), msg = h('div', 'msg'); box.style.whiteSpace = 'pre-wrap'; box.style.overflowWrap = 'anywhere';
         box.style.cssText += ';font-size:1.25rem;line-height:1.7;max-width:640px;font-family:var(--serif)';
         inp.placeholder = 'Escribe aquí…'; inp.style.width = 'min(640px,92vw)'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false;
         root.append(info, box, inp, msg); inp.focus();
-        const draw = () => { const v = inp.value; box.innerHTML = [...phrase].map((c, i) => `<span style="${i < v.length ? (v[i] === c ? 'color:#1b47c9' : 'background:#d6404a;color:#fff;border-radius:3px') : i === v.length ? 'border-bottom:3px solid #0a1b4d' : 'opacity:.55'}">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); };
+        const draw = () => { const v = inp.value; box.innerHTML = [...phrase].map((c, i) => `<span style="${i < v.length ? (v[i] === c ? 'color:#1b47c9' : 'background:#d6404a;color:#fff;border-radius:3px') : i === v.length ? 'border-bottom:3px solid #0a1b4d' : 'opacity:.55'}">${c}</span>`).join(''); };
         inp.oninput = () => {
           if (done) return; if (!t0) t0 = Date.now(); draw();
           if (inp.value === phrase) {
