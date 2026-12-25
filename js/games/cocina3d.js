@@ -1701,11 +1701,13 @@
         /* ---------- Babita, la perrita: sigue a Antonia y a veces roba un ingrediente ---------- */
         function hacerPerro() {
           const g = new THREE.Group(), cu = new THREE.Group(); g.add(cu);
-          const pel = lam(0x17171d), osc = lam(0x0c0c11), hoc = lam(0x2a2a33), bco = lam(0xf5f7fb), azul = lam(0x2f6bff), neg = lam(0x050507), ojo = lam(0xf2c14e);
+          const pel = lam(0x17171d), osc = lam(0x0c0c11), hoc = lam(0x2a2a33), bco = lam(0xf5f7fb), azul = lam(0x2f6bff), neg = lam(0x050507);
           cu.add(box(.46, .4, .92, pel, 0, .58, 0), box(.47, .22, .34, pel, 0, .5, .3), box(.48, .16, .34, osc, 0, .74, -.18));
           const cab = new THREE.Group(); cab.position.set(0, .88, .52); cu.add(cab);
           cab.add(box(.4, .38, .4, pel, 0, 0, 0), box(.24, .2, .26, hoc, 0, -.09, .26), box(.1, .07, .06, neg, 0, -.03, .4), box(.42, .12, .2, osc, 0, .17, -.08));
-          cab.add(sph(.05, ojo, -.11, .05, .2), sph(.05, ojo, .11, .05, .2));
+          [-1, 1].forEach((sx) => { /* ojos normales: blanco, pupila oscura y un brillito */
+            cab.add(box(.105, .105, .03, bco, sx * .11, .05, .205, false), box(.066, .085, .03, lam(0x1c1109), sx * .11 + sx * .006, .047, .222, false), box(.024, .024, .02, bco, sx * .11 + sx * .02, .074, .238, false));
+          });
           const o1 = box(.1, .28, .2, osc, -.24, .0, -.05), o2 = box(.1, .28, .2, osc, .24, .0, -.05); o1.rotation.z = .35; o2.rotation.z = -.35; cab.add(o1, o2);
           cu.add(box(.5, .08, .46, azul, 0, .74, .38)); const bd = cyl(0, .13, .16, azul, 3, 0, .62, .64); bd.rotation.x = Math.PI; cu.add(bd);
           const cola = new THREE.Group(); cola.position.set(0, .8, -.46); cola.add(box(.09, .09, .4, osc, 0, .08, -.18)); cu.add(cola);
