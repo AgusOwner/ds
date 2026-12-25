@@ -1,9 +1,10 @@
 # Para Antonia
 
-Regalo en forma de web: bienvenida, tiempo juntos, playlist con reproductor, cielo estrellado, baile, dinosaurio, rompecabezas, pupiletras, memorama y **49 juegos más** (`games.html`).
+Regalo en forma de web: bienvenida, tiempo juntos, playlist con reproductor, cielo estrellado, baile, dinosaurio, rompecabezas, pupiletras, memorama y **50 juegos más** (`games.html`).
 
 Activa GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
 - `index.html`: el regalo (diseño tipo Spotify). Los textos y fechas se cambian en `CONFIG`.
-- `games.html` + `css/` + `js/`: los 49 juegos. El nombre se cambia en `js/core.js` (`nombre`).
+- `games.html` + `css/` + `js/`: los 50 juegos. El nombre se cambia en `js/core.js` (`nombre`).
 - `musica/` y `listas.json`: canciones y listas.
+- `js/games/cocina3d.js` (+ `js/vendor/three.min.js`, Three.js con licencia MIT): la Cocina 3D, con 27 platos típicos de Chile.

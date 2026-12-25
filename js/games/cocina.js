@@ -102,6 +102,7 @@
     paila: () => PLATO(`<path d="M22 56h76q-2 28-38 28T22 56z" fill="#fff"/><ellipse cx="60" cy="56" rx="38" ry="12" fill="#f08a4b"/><path d="M42 54q6-10 12-2t-2 6" fill="#ff9bb0"/><path d="M62 52q7-10 13-2t-3 6" fill="#ff9bb0"/>${DOTS([[50, 62], [72, 62], [60, 58], [82, 56]], '#4aa14a', 3)}<path d="M84 46q4-8 9 0q4 8-9 14q-13-6-9-14q5-8 9 0z" fill="#e8483c" stroke-width="1.8" transform="translate(-8 -4) scale(.8)"/><path d="M26 56q34 12 68 0" stroke="#2f6bff" stroke-width="3" fill="none"/>`)
   };
   const art = (id) => (ART[id] || ART.sopaipillas)();
+  A.cocinaArt = art;
   const estrellas = (n, total) => '★'.repeat(n) + '☆'.repeat((total || 3) - n);
 
   /* ---------- estilos ---------- */
