@@ -142,6 +142,20 @@
   .c3 .libro-ov{z-index:8}
   .c3 .tarj p .ing{display:inline-flex}
   .c3 .tarj p .ing i{font-style:normal}
+  .c3 .pasos{gap:6px;margin:8px 0 10px}
+  .c3 .ov .rl{margin:8px 0 10px}
+  .c3 .ov .rl img.dish{width:56px;height:56px}
+  .c3 .tarj .fila{position:sticky;bottom:4px;padding-top:6px;background:linear-gradient(#f1f6ff00,#f1f6ff 22%)}
+  .c3 .guia{position:absolute;left:50%;bottom:124px;transform:translateX(-50%) translateY(10px);width:max-content;max-width:calc(100% - 28px);background:#ffe27a;color:#0a1b4d;border:2.5px solid #0a1b4d;border-radius:16px;padding:7px 14px;font-weight:800;font-size:.9rem;line-height:1.25;text-align:center;box-shadow:2px 2px 0 #0a1b4d;opacity:0;pointer-events:none;transition:opacity 220ms var(--o),transform 220ms var(--o);z-index:4}
+  .c3 .guia.on{opacity:1;transform:translateX(-50%)}
+  .c3 .guia em{font-style:normal;margin-right:6px;font-size:1.15rem;vertical-align:-1px}
+  .c3 .flecha{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;opacity:0;transition:opacity 200ms var(--o);z-index:4}
+  .c3 .flecha.on{opacity:1}
+  .c3 .flecha svg{width:100%;height:100%;overflow:visible;animation:c3n 800ms ease-in-out infinite}
+  .c3 .act.pulsa{animation:c3p 1000ms ease-out infinite}
+  @keyframes c3n{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
+  @keyframes c3p{0%{box-shadow:4px 4px 0 #0a1b4d,0 0 0 0 #ffd23fee}100%{box-shadow:4px 4px 0 #0a1b4d,0 0 0 18px #ffd23f00}}
+  @media (prefers-reduced-motion:reduce){.c3 .flecha svg{animation:none}.c3 .act.pulsa{animation:none;box-shadow:4px 4px 0 #0a1b4d,0 0 0 6px #ffd23f}.c3 .guia{transition:opacity 200ms ease}}
   @media (prefers-reduced-motion:reduce){.c3 .oc,.c3 .tarj,.c3 .ov{animation:c3f 200ms ease both}.c3 .oc.urge{animation:none}.c3 .cuenta b{animation:c3f 400ms ease both}.c3 button{transition:none}}
   `;
 
@@ -158,7 +172,7 @@
   A.register({
     id: 'cocina3d', name: 'Cocina 3D', cat: 'Cocina', bg: '#9cc9ff',
     desc: 'Camina por la cocina como chef, pica, cocina y sirve a tus clientes.',
-    how: 'Mueve a Antonia con el joystick (o con las flechas / WASD). Toca el botón de la mano (o la barra espaciadora) para tomar, poner y servir. Toma ingredientes de las cajas, pícalos en la tabla, cocínalos si hace falta, arma el plato en la mesa azul y llévalo al mostrador antes de que el cliente se aburra.',
+    how: 'Mueve a Antonia con el joystick (o con las flechas / WASD). Toca el botón de la mano (o la barra espaciadora) para tomar, poner y servir. Toma ingredientes de las cajas, pícalos en la tabla, cocínalos si hace falta, arma el plato en la mesa azul y llévalo al mostrador antes de que el cliente se aburra. Si te quedas sin saber qué hacer, el lugar al que debes ir se ilumina.',
     icon: '<path d="M16 34q-8-2-8-11t10-9q2-7 12-7t12 7q10 0 10 9t-8 11z" fill="#f1f6ff"/><rect x="18" y="34" width="32" height="20" rx="3" fill="#2f6bff"/><path d="M26 34v20M42 34v20" fill="none" stroke-width="2"/><path d="M12 60h44" stroke-width="4"/>',
     start(ctx) {
       if (!document.getElementById('c3-css')) { const st = document.createElement('style'); st.id = 'c3-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -244,50 +258,66 @@
 
         /* ---------- personas (estilo bloques) ---------- */
         const caras = {};
-        function cara(mood, skin) {
-          const k = mood + skin; if (caras[k]) return caras[k];
+        function cara(mood, skin, ch) {
+          const k = mood + skin + (ch ? 'f' : ''); if (caras[k]) return caras[k];
           const t = canvasTex(THREE, 128, 128, (g, w) => {
             g.fillStyle = '#' + skin.toString(16).padStart(6, '0'); g.fillRect(0, 0, w, w);
             g.fillStyle = '#ff8fa3'; g.globalAlpha = .4; g.beginPath(); g.arc(30, 84, 11, 0, 7); g.arc(98, 84, 11, 0, 7); g.fill(); g.globalAlpha = 1;
             g.strokeStyle = '#2a1a14'; g.fillStyle = '#2a1a14'; g.lineWidth = 6; g.lineCap = 'round';
-            if (mood === 'feliz') { g.beginPath(); g.moveTo(32, 62); g.quadraticCurveTo(42, 48, 52, 62); g.moveTo(76, 62); g.quadraticCurveTo(86, 48, 96, 62); g.stroke(); g.beginPath(); g.moveTo(44, 84); g.quadraticCurveTo(64, 112, 84, 84); g.closePath(); g.fillStyle = '#b8344f'; g.fill(); g.stroke(); }
+            if (mood === 'feliz') { g.beginPath(); g.moveTo(32, 62); g.quadraticCurveTo(42, 48, 52, 62); g.moveTo(76, 62); g.quadraticCurveTo(86, 48, 96, 62); g.stroke(); if (ch) { g.beginPath(); g.moveTo(31, 59); g.lineTo(23, 53); g.moveTo(97, 59); g.lineTo(105, 53); g.stroke(); } g.beginPath(); g.moveTo(44, 84); g.quadraticCurveTo(64, 112, 84, 84); g.closePath(); g.fillStyle = '#b8344f'; g.fill(); g.stroke(); }
             else if (mood === 'enojo') { g.beginPath(); g.arc(44, 66, 6, 0, 7); g.arc(84, 66, 6, 0, 7); g.fill(); g.beginPath(); g.moveTo(28, 46); g.lineTo(56, 56); g.moveTo(100, 46); g.lineTo(72, 56); g.stroke(); g.beginPath(); g.moveTo(46, 98); g.quadraticCurveTo(64, 84, 82, 98); g.stroke(); }
-            else { g.beginPath(); g.ellipse(44, 64, 7, 10, 0, 0, 7); g.ellipse(84, 64, 7, 10, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(46, 60, 2.6, 0, 7); g.arc(86, 60, 2.6, 0, 7); g.fill(); g.beginPath(); g.moveTo(46, 90); g.quadraticCurveTo(64, 104, 82, 90); g.stroke(); }
+            else { g.beginPath(); g.ellipse(44, 64, 7, 10, 0, 0, 7); g.ellipse(84, 64, 7, 10, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(46, 60, 2.6, 0, 7); g.arc(86, 60, 2.6, 0, 7); g.fill(); if (ch) { g.beginPath(); g.moveTo(35, 56); g.lineTo(27, 49); g.moveTo(38, 52); g.lineTo(34, 44); g.moveTo(93, 56); g.lineTo(101, 49); g.moveTo(90, 52); g.lineTo(94, 44); g.stroke(); g.strokeStyle = '#d4506b'; g.lineWidth = 7; } g.beginPath(); g.moveTo(46, 90); g.quadraticCurveTo(64, 104, 82, 90); g.stroke(); }
           });
           return (caras[k] = trk(t));
         }
         function persona(o) {
+          const ch = !!o.chica;
           const g = new THREE.Group(), skinM = lam(o.skin), shirt = lam(o.shirt), pants = lam(o.pants || 0x24366b);
           const piernas = [], brazos = [];
           [-1, 1].forEach((s) => {
-            const p = new THREE.Group(); p.position.set(s * .19, .62, 0);
-            const l = box(.32, .5, .34, pants, 0, -.25, 0); const zap = box(.35, .14, .42, lam(0xf1f6ff), 0, -.57, .03); p.add(l, zap); g.add(p); piernas.push(p);
-            const a = new THREE.Group(); a.position.set(s * .54, 1.5, 0);
-            const br = box(.26, .64, .28, o.apron ? skinM : shirt, 0, -.28, 0); const manga = box(.28, .26, .3, shirt, 0, -.04, 0); const mano = sph(.14, skinM, 0, -.64, 0);
+            const p = new THREE.Group(); p.position.set(s * (ch ? .17 : .19), .62, 0);
+            const l = box(ch ? .28 : .32, .5, ch ? .3 : .34, pants, 0, -.25, 0); const zap = box(ch ? .31 : .35, .14, ch ? .38 : .42, lam(0xf1f6ff), 0, -.57, .03); p.add(l, zap); g.add(p); piernas.push(p);
+            const a = new THREE.Group(); a.position.set(s * (ch ? .49 : .54), 1.5, 0);
+            const aw = ch ? .22 : .26;
+            const br = box(aw, .64, ch ? .24 : .28, o.apron ? skinM : shirt, 0, -.28, 0); const manga = box(aw + .02, .26, ch ? .26 : .3, shirt, 0, -.04, 0); const mano = sph(ch ? .12 : .14, skinM, 0, -.64, 0);
             a.add(br, manga, mano); g.add(a); brazos.push(a);
           });
-          g.add(box(.82, .92, .44, shirt, 0, 1.08, 0));
-          if (o.apron) { g.add(box(.82, .66, .06, lam(0x2f6bff), 0, .96, .24)); g.add(box(.5, .22, .07, lam(0x1b47c9), 0, 1.22, .27)); g.add(box(.84, .08, .46, lam(0x1b47c9), 0, .86, 0)); }
-          const matCara = new THREE.MeshLambertMaterial({ map: cara('neutral', o.skin) }); disposables.push(matCara);
+          g.add(box(ch ? .72 : .82, .92, ch ? .4 : .44, shirt, 0, 1.08, 0));
+          if (o.apron && ch) {
+            const az = lam(0x2f6bff), azo = lam(0x1b47c9);
+            g.add(box(.6, .66, .06, az, 0, .96, .22)); g.add(box(.46, .2, .07, azo, 0, 1.2, .25));
+            g.add(box(.08, .3, .05, az, -.2, 1.4, .2), box(.08, .3, .05, az, .2, 1.4, .2));
+            g.add(box(.74, .08, .44, azo, 0, .86, 0));
+            const falda = cyl(.52, .72, .46, az, 4, 0, .65, 0); falda.rotation.y = Math.PI / 4; g.add(falda);
+            const dobl = cyl(.72, .74, .06, azo, 4, 0, .44, 0); dobl.rotation.y = Math.PI / 4; g.add(dobl);
+          } else if (o.apron) { g.add(box(.82, .66, .06, lam(0x2f6bff), 0, .96, .24)); g.add(box(.5, .22, .07, lam(0x1b47c9), 0, 1.22, .27)); g.add(box(.84, .08, .46, lam(0x1b47c9), 0, .86, 0)); }
+          const matCara = new THREE.MeshLambertMaterial({ map: cara('neutral', o.skin, ch) }); disposables.push(matCara);
           const mats = [skinM, skinM, skinM, skinM, matCara, skinM];
           const cabeza = new THREE.Mesh(trk(new THREE.BoxGeometry(.72, .72, .72)), mats); cabeza.position.y = 1.9; cabeza.castShadow = true; g.add(cabeza);
           const hairM = lam(o.hair);
-          if (o.pelo !== 'calvo') {
+          if (o.pelo === 'lacia') {
+            /* pelo largo y lacio: cae recto por la espalda y enmarca la cara, con flequillo */
+            cabeza.add(box(.8, .2, .8, hairM, 0, .33, -.02));
+            cabeza.add(box(.82, 1.28, .13, hairM, 0, -.27, -.41));
+            cabeza.add(box(.1, .66, .44, hairM, -.41, .02, -.14), box(.1, .66, .44, hairM, .41, .02, -.14));
+            cabeza.add(box(.76, .13, .07, hairM, 0, .285, .375), box(.18, .22, .07, hairM, -.29, .22, .375));
+            cabeza.add(box(.1, .14, .05, lam(0x2f6bff), .3, .2, .41));
+          } else if (o.pelo !== 'calvo') {
             cabeza.add(box(.78, .22, .78, hairM, 0, .32, -.02)); cabeza.add(box(.78, o.pelo === 'largo' ? .72 : .4, .16, hairM, 0, o.pelo === 'largo' ? -.1 : .12, -.32));
             if (o.pelo === 'largo') { cabeza.add(box(.14, .5, .5, hairM, -.38, .02, -.08)); cabeza.add(box(.14, .5, .5, hairM, .38, .02, -.08)); }
             if (o.pelo === 'cola') { cabeza.add(sph(.15, hairM, 0, .22, -.5)); cabeza.add(box(.14, .5, .14, hairM, 0, -.1, -.48)); }
           }
           if (o.sombrero === 'chef') {
-            const ch = new THREE.Group(); const w = lam(0xffffff);
-            ch.add(cyl(.38, .38, .42, w, 24, 0, .56, 0)); ch.add(sph(.46, w, 0, .96, 0, 1, .7, 1)); ch.add(sph(.28, w, .24, .98, .1)); ch.add(sph(.28, w, -.24, .98, -.08)); ch.add(cyl(.385, .385, .1, lam(0x2f6bff), 24, 0, .38, 0));
-            cabeza.add(ch);
+            const ch2 = new THREE.Group(); const w = lam(0xffffff);
+            ch2.add(cyl(.38, .38, .42, w, 24, 0, .56, 0)); ch2.add(sph(.46, w, 0, .96, 0, 1, .7, 1)); ch2.add(sph(.28, w, .24, .98, .1)); ch2.add(sph(.28, w, -.24, .98, -.08)); ch2.add(cyl(.385, .385, .1, lam(0x2f6bff), 24, 0, .38, 0));
+            if (o.pelo === 'lacia') ch2.position.y = .07; cabeza.add(ch2);
           }
           if (o.gorro) { cabeza.add(box(.8, .2, .8, lam(o.gorro), 0, .38, 0)); cabeza.add(box(.8, .06, .36, lam(o.gorro), 0, .3, .5)); }
           if (o.lentes) { const lm = lam(0x0a1b4d); cabeza.add(box(.24, .2, .03, lm, -.17, .04, .37), box(.24, .2, .03, lm, .17, .04, .37), box(.12, .04, .03, lm, 0, .06, .37)); }
-          g.userData = { piernas, brazos, cabeza, matCara, skin: o.skin };
+          g.userData = { piernas, brazos, cabeza, matCara, skin: o.skin, chica: ch };
           return g;
         }
-        const mood = (p, m) => { p.userData.matCara.map = cara(m, p.userData.skin); p.userData.matCara.needsUpdate = true; };
+        const mood = (p, m) => { p.userData.matCara.map = cara(m, p.userData.skin, p.userData.chica); p.userData.matCara.needsUpdate = true; };
 
         /* ---------- ingredientes y platos en 3D ---------- */
         const COL = { tomate: 0xe8483c, cebolla: 0xd8b4e6, palta: 0x6aa84a, limon: 0xf4d34e, pescado: 0x9cc0ea, carne: 0xe58a8a, zapallo: 0xf59a3a, harina: 0xf6f0e4, pan: 0xe3b06a, vienesa: 0xd9544f, mote: 0xe9dcb4, huesillo: 0xf29a52,
@@ -689,14 +719,14 @@
 
         /* ---------- jugadora ---------- */
         const p = { x: 0, z: 2, vx: 0, vz: 0, yaw: 0, fx: 0, fz: -1, t: 0, work: 0, arms: 0 };
-        p.mesh = persona({ skin: 0xf0bf98, shirt: 0xffffff, hair: 0x3b2418, pelo: 'cola', sombrero: 'chef', apron: true });
+        p.mesh = persona({ skin: 0xf0bf98, shirt: 0xffffff, hair: 0x3b2418, pelo: 'lacia', sombrero: 'chef', apron: true, chica: true });
         p.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
         { const nm = sprite(etiqueta('Antonia', { size: 46, bg: '#2f6bff', color: '#f1f6ff' }), 1.9, .72, 3.65); p.mesh.add(nm); }
         p.hold = new THREE.Group(); p.hold.position.set(0, 1.5, .72); p.mesh.add(p.hold); scene.add(p.mesh);
         p.mesh.position.set(p.x, 0, p.z);
 
         /* ---------- estado de juego ---------- */
-        const G = { mode: 'intro', t: TURNO, earned: 0, served: 0, lost: 0, goal: 0, clientes: [], spawnT: 1, held: null, pausa: false, id: 0 };
+        const G = { mode: 'intro', t: TURNO, earned: 0, served: 0, lost: 0, goal: 0, clientes: [], spawnT: 1, held: null, pausa: false, id: 0, idle: 0 };
         let target = null, heldMesh = null;
         const keys = {}; let jv = { x: 0, y: 0 };
 
@@ -714,7 +744,9 @@
         const llevo = h('div', 'llevo vacio', '');
         const joy = h('div', 'joy'); joy.innerHTML = '<div class="hint">🕹️</div><div class="base"><div class="knob"></div></div>';
         const act = h('button', 'act', '✋<small>Tomar / dejar</small>'); act.setAttribute('aria-label', 'Tomar o dejar');
-        wrap.append(top, ords, llevo, joy, act);
+        const guiaEl = h('div', 'guia', '');
+        const flechaEl = h('div', 'flecha', '<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M6 20h26V8l18 20-18 20V36H6z" fill="#ffd23f" stroke="#0a1b4d" stroke-width="3.5" stroke-linejoin="round"/></svg>');
+        wrap.append(top, ords, llevo, guiaEl, flechaEl, joy, act);
         const elT = top.querySelector('#c3t'), elC = top.querySelector('#c3c'), elB = top.querySelector('#c3b');
         let secMostrado = -1;
         function hud() {
@@ -776,7 +808,7 @@
           }
           return best;
         }
-        function interactuar() {
+        function accion() {
           if (G.mode !== 'juego') return;
           const st = target; if (!st) { if (G.held) toast('Acércate a una estación'); return; }
           const hd = G.held;
@@ -813,6 +845,8 @@
             entregar(hd);
           }
         }
+        const firmaEstado = () => (G.held ? clave(G.held) : '-') + '|' + stations.map((st) => (st.item ? clave(st.item) : st.items ? st.items.map(clave).join(',') : '')).join(';');
+        function interactuar() { const a = firmaEstado(); accion(); if (firmaEstado() !== a) G.idle = 0; }
         function entregar(it) {
           const c = G.clientes.filter((x) => !x.sale && x.rec.id === it.id).sort((a, b) => a.pat / a.max - b.pat / b.max)[0];
           if (!c) { toast('Nadie pidió ' + REC[it.id].name); return; }
@@ -846,7 +880,7 @@
           G.clientes.slice().forEach(quitarCliente);
           stations.forEach((st) => { st.item = null; if (st.itemG) { st.g.remove(st.itemG); st.itemG = null; } if (st.bar) st.bar.hide(); if (st.items) { st.items = []; redibujarMesa(st); } });
           sostener(null); p.x = 0; p.z = 2; p.vx = p.vz = 0; p.fx = 0; p.fz = -1; p.yaw = Math.PI; p.mesh.position.set(0, 0, 2);
-          G.t = durTurno(S.level); G.earned = 0; G.served = 0; G.lost = 0; G.goal = metaTurno(S.level); G.spawnT = 1.2; secMostrado = -1; hud(); cartas();
+          G.t = durTurno(S.level); G.earned = 0; G.served = 0; G.lost = 0; G.goal = metaTurno(S.level); G.spawnT = 1.2; G.idle = 0; secMostrado = -1; hud(); cartas();
         }
         function overlay(html) { const o = h('div', 'ov', html); wrap.appendChild(o); return o; }
         function recetario(volver) {
@@ -861,7 +895,7 @@
         function presentar() {
           G.mode = 'intro'; reiniciarCocina();
           const nuevas = RECS.filter((r) => r.lvl === S.level);
-          const pasos = S.visto ? '' : `<div class="pasos"><div><span>🕹️</span>Mueve a Antonia con el joystick de la izquierda (o con las flechas).</div><div><span>✋</span>El botón de la mano toma y deja cosas en la estación que tienes enfrente.</div><div><span>🔪</span>Deja el ingrediente en la tabla y quédate cerca: se pica solo.</div><div><span>🍳</span>La estufa y el horno cocinan, pero ¡no los dejes quemar!</div><div><span>🍽️</span>Arma el plato en la mesa azul y llévalo al mostrador.</div></div>`;
+          const pasos = S.visto ? '' : `<div class="pasos"><div><span>🕹️</span>Mueve a Antonia con el joystick de la izquierda (o con las flechas).</div><div><span>✋</span>El botón de la mano toma y deja cosas en la estación que tienes enfrente.</div><div><span>🔪</span>Deja el ingrediente en la tabla y quédate cerca: se pica solo.</div><div><span>🍳</span>La estufa y el horno cocinan, pero ¡no los dejes quemar!</div><div><span>🍽️</span>Arma el plato en la mesa azul y llévalo al mostrador.</div><div><span>💡</span>Si no sabes qué hacer, espera: el lugar al que ir se ilumina.</div></div>`;
           const o = overlay(`<div class="tarj"><h2>Turno ${S.turnos + 1} · Nivel ${S.level}</h2><p>Meta: <b>${G.goal} monedas</b> en ${A.util.fmtTime(durTurno(S.level))}</p>${pasos}<p class="peq">${S.level === 1 ? 'Recetas de este nivel' : 'Recetas nuevas'}</p><div class="rl">${nuevas.map((r) => `<div>${dishImg(r)}<b>${r.name}</b><small class="ing">${rtxt(r)}</small></div>`).join('')}</div><div class="fila"><button class="go sec">📖 Recetario</button><button class="go ya">¡A cocinar!</button></div></div>`);
           o.querySelector('.ya').onclick = () => { S.visto = true; guardar(); o.remove(); cuenta(); };
           o.querySelector('.sec').onclick = () => { o.style.visibility = 'hidden'; recetario(() => { o.style.visibility = ''; }); };
@@ -922,6 +956,160 @@
         }
         colocarCamara(0, true);
 
+        /* ---------- guía: qué toca hacer ahora ---------- */
+        const GU = { q: false, st: null, paso: null, v: 0, texto: '' };
+        const _v = new THREE.Vector3();
+        const geoAnillo = {};
+        function anillo(w, d) {
+          const k = w.toFixed(2) + 'x' + d.toFixed(2); if (geoAnillo[k]) return geoAnillo[k];
+          const forma = (a, b, r) => { const sh = new THREE.Shape(), x = -a / 2, y = -b / 2; sh.moveTo(x + r, y); sh.lineTo(x + a - r, y); sh.quadraticCurveTo(x + a, y, x + a, y + r); sh.lineTo(x + a, y + b - r); sh.quadraticCurveTo(x + a, y + b, x + a - r, y + b); sh.lineTo(x + r, y + b); sh.quadraticCurveTo(x, y + b, x, y + b - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y); return sh; };
+          const sh = forma(w + .75, d + .75, .38); sh.holes.push(new THREE.Path(forma(w + .4, d + .4, .24).getPoints(8)));
+          return (geoAnillo[k] = trk(new THREE.ShapeGeometry(sh, 8)));
+        }
+        const mk = { g: new THREE.Group(), st: null };
+        mk.g.visible = false; scene.add(mk.g);
+        mk.matAnillo = trk(new THREE.MeshBasicMaterial({ color: 0xffa800, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+        mk.matOnda = trk(new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+        mk.anillo = new THREE.Mesh(anillo(1, 1), mk.matAnillo); mk.anillo.rotation.x = -Math.PI / 2; mk.anillo.position.y = .04;
+        mk.onda = new THREE.Mesh(anillo(1, 1), mk.matOnda); mk.onda.rotation.x = -Math.PI / 2; mk.onda.position.y = .035;
+        mk.matCol = trk(new THREE.MeshBasicMaterial({ map: trk(canvasTex(THREE, 8, 128, (g, w, hh) => { const gr = g.createLinearGradient(0, hh, 0, 0); gr.addColorStop(0, 'rgba(255,200,40,.85)'); gr.addColorStop(1, 'rgba(255,205,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, hh); })), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+        mk.col = new THREE.Mesh(trk(new THREE.CylinderGeometry(.5, .5, 2.6, 28, 1, true)), mk.matCol); mk.col.position.y = 1.3;
+        mk.flecha = new THREE.Sprite(trk(new THREE.SpriteMaterial({ map: trk(canvasTex(THREE, 128, 160, (g) => { g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#0a1b4d'; g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(40, 10); g.lineTo(88, 10); g.lineTo(88, 74); g.lineTo(116, 74); g.lineTo(64, 148); g.lineTo(12, 74); g.lineTo(40, 74); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(49, 22, 11, 44); })), transparent: true, depthTest: false, depthWrite: false, opacity: 0 })));
+        mk.flecha.scale.set(.8, 1, 1); mk.flecha.renderOrder = 20;
+        mk.matDisco = trk(new THREE.MeshBasicMaterial({ map: trk(canvasTex(THREE, 128, 128, (g, w) => { const gr = g.createRadialGradient(64, 64, 6, 64, 64, 62); gr.addColorStop(0, 'rgba(255,214,70,0)'); gr.addColorStop(.6, 'rgba(255,200,40,.5)'); gr.addColorStop(1, 'rgba(255,200,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); })), transparent: true, opacity: 0, depthWrite: false }));
+        mk.disco = new THREE.Mesh(trk(new THREE.PlaneGeometry(1, 1)), mk.matDisco); mk.disco.rotation.x = -Math.PI / 2; mk.disco.position.y = .03;
+        mk.g.add(mk.disco, mk.onda, mk.anillo, mk.col, mk.flecha);
+        function colocarMarca(st) {
+          mk.st = st; mk.g.position.set(st.x, 0, st.z);
+          const w = st.hw * 2, d = st.hd * 2; mk.anillo.geometry = mk.onda.geometry = anillo(w, d);
+          mk.col.scale.set((w + .5) / 1, 1, (d + .5) / 1); mk.disco.scale.set(w + 2.4, d + 2.4, 1); mk.flecha.userData.y = st.type === 'caja' ? 2.45 : 3.15;
+        }
+
+        const dist2 = (st) => Math.hypot(st.x - p.x, st.z - p.z);
+        const delTipo = (t) => stations.filter((s) => s.type === t);
+        const masCerca = (arr) => arr.slice().sort((a, b) => dist2(a) - dist2(b))[0] || null;
+        const pedidosVivos = () => G.clientes.filter((c) => !c.sale).sort((a, b) => a.pat / a.max - b.pat / b.max);
+        /* lo que ya hay en la cocina y servirá para algún plato, con el estado que tendrá cuando termine */
+        function enCocina() {
+          const out = [];
+          const add = (it, fin) => { if (!it || it.st === 'burnt') return; out.push(it.k === 'dish' ? 'D:' + it.id : it.id + ':' + (fin || it.st)); };
+          stations.forEach((s) => {
+            if (s.type === 'tabla') add(s.item, 'chopped');
+            else if (s.type === 'estufa' || s.type === 'horno') add(s.item, 'cooked');
+            else if (s.type === 'mesa') s.items.forEach((it) => add(it));
+          });
+          return out;
+        }
+        /* reparte lo que hay entre los pedidos (el más urgente primero) y dice qué falta para cada uno */
+        function repartir(pool, pedidos) {
+          return pedidos.map((c) => {
+            const i = pool.indexOf('D:' + c.rec.id); if (i >= 0) { pool.splice(i, 1); return { c, falta: [] }; }
+            const falta = []; c.rec.set.forEach((k) => { const j = pool.indexOf(k); if (j >= 0) pool.splice(j, 1); else falta.push(k); });
+            return { c, falta };
+          });
+        }
+        const libre = (tipo) => { const L = delTipo(tipo), l = L.filter((s) => !s.item); return masCerca(l.length ? l : L); };
+        const ocupadas = (tipo) => !delTipo(tipo).some((s) => !s.item);
+        function mesaPara(rec) {
+          const L = delTipo('mesa').filter((s) => s.items.length < 4 && !s.items.some((i) => i.k === 'dish'));
+          if (!L.length) return masCerca(delTipo('mesa'));
+          const puntos = (s) => {
+            let sc = dist2(s) * .01; if (!rec) return sc;
+            const pool = rec.set.slice(); for (const it of s.items) { const j = pool.indexOf(clave(it)); if (j < 0) return sc + 5; pool.splice(j, 1); }
+            return sc + (s.items.length ? -2 : -1);
+          };
+          return L.slice().sort((a, b) => puntos(a) - puntos(b))[0];
+        }
+        const paso = (st, lejos, cerca, extra) => (st ? Object.assign({ st, lejos, cerca }, extra) : null);
+        const basura = () => masCerca(delTipo('basura'));
+        function pasoConItem(hd) {
+          const pedidos = pedidosVivos(), asg = repartir(enCocina(), pedidos);
+          if (hd.st === 'burnt') return paso(basura(), '💨 Se quemó: tíralo a la basura', 'tirarlo a la basura');
+          if (hd.k === 'dish') {
+            if (hd.st === 'ready') {
+              const c = pedidos.find((x) => x.rec.id === hd.id);
+              if (!c) return paso(basura(), '🤔 Nadie pidió este plato: a la basura', 'tirarlo a la basura');
+              return paso(delTipo('entrega').find((e) => e.extra.slot === c.slot), '🍽️ ¡Llévaselo al cliente que lo pidió!', 'entregar el plato');
+            }
+            const t = REC[hd.id].cook === 'oven' ? 'horno' : 'estufa';
+            return paso(libre(t), t === 'horno' ? '🔥 Este plato va al horno' : '🍳 Este plato va a la estufa', t === 'horno' ? 'ponerlo en el horno' : 'ponerlo en la estufa');
+          }
+          let est = null, rec = null;
+          for (const a of asg) { const k = a.falta.find((x) => x.startsWith(hd.id + ':')); if (k) { est = k.split(':')[1]; rec = a.c.rec; break; } }
+          if (!est) { rec = unlocked().find((r) => r.set.includes(hd.id + ':' + hd.st)) || unlocked().find((r) => r.set.some((k) => k.startsWith(hd.id + ':'))); if (rec) est = rec.set.find((k) => k === hd.id + ':' + hd.st) ? hd.st : rec.set.find((k) => k.startsWith(hd.id + ':')).split(':')[1]; }
+          if (!est) return paso(basura(), '🤔 Ningún pedido lleva esto: a la basura', 'tirarlo a la basura');
+          const nom = NOM[hd.id].toLowerCase();
+          if (est === hd.st) return paso(mesaPara(rec), `🍽️ Pon ${nom} en la mesa azul`, 'ponerlo en la mesa azul');
+          if (hd.st === 'raw' && est === 'chopped') return paso(libre('tabla'), ocupadas('tabla') ? '⏳ Las tablas están ocupadas: espera a que terminen' : `🔪 Pon ${nom} en la tabla para picarlo`, 'ponerlo en la tabla', { espera: ocupadas('tabla') });
+          if (hd.st === 'raw' && est === 'cooked') { const t = COOK_ING[hd.id] === 'oven' ? 'horno' : 'estufa'; return paso(libre(t), ocupadas(t) ? '⏳ La estufa está ocupada: espera a que termine' : `🍳 Cocina ${nom} en la estufa`, 'ponerlo en la estufa', { espera: ocupadas(t) }); }
+          return paso(basura(), '🤔 Esto no sirve para los pedidos: a la basura', 'tirarlo a la basura');
+        }
+        function pasoLibre() {
+          const listoSt = (it) => (it.k === 'dish' ? 'ready' : 'cooked');
+          const listos = stations.filter((s) => s.item && ((s.type === 'tabla' && s.item.st === 'chopped') || ((s.type === 'estufa' || s.type === 'horno') && (s.item.st === listoSt(s.item) || s.item.st === 'burnt'))));
+          if (listos.length) {
+            const urg = (s) => (s.item.st === 'burnt' ? 2 : s.type === 'tabla' ? 1 : 0);
+            const s = listos.sort((a, b) => urg(a) - urg(b) || dist2(a) - dist2(b))[0];
+            if (s.item.st === 'burnt') return paso(s, '💨 Se quemó: sácalo y tíralo', 'sacar lo quemado');
+            if (s.type === 'tabla') return paso(s, '🔪 Ya está picado: recógelo', 'recoger lo picado');
+            return paso(s, '✅ ¡Está listo! Recógelo antes de que se queme', 'recogerlo');
+          }
+          const conPlato = stations.find((s) => s.type === 'mesa' && s.items.some((i) => i.k === 'dish'));
+          if (conPlato) { const d = conPlato.items[0]; return paso(conPlato, d.st === 'ready' ? '🍽️ Recoge el plato terminado' : '🍽️ Recoge el plato para cocinarlo', 'recoger el plato'); }
+          const lista = stations.find((s) => { if (s.type !== 'mesa') return false; const r = exacta(s); return r && ambigua(r); });
+          if (lista) return paso(lista, '🧑‍🍳 Con las manos vacías, toca la mesa para armar el plato', 'armar el plato (con las manos vacías)');
+          const asg = repartir(enCocina(), pedidosVivos());
+          /* lo que falta, empezando por lo que hay que picar o cocinar; solo si queda una tabla o estufa libre para eso */
+          const puesto = (k) => { const [id, e] = k.split(':'); return e === 'chopped' ? 'tabla' : e === 'cooked' ? (COOK_ING[id] === 'oven' ? 'horno' : 'estufa') : null; };
+          const hayLibre = (t) => !t || delTipo(t).some((s) => !s.item);
+          for (const a of asg) {
+            const k = a.falta.slice().sort((x, y) => (x.endsWith(':raw') ? 1 : 0) - (y.endsWith(':raw') ? 1 : 0)).find((x) => hayLibre(puesto(x)));
+            if (k) { const id = k.split(':')[0]; return paso(stations.find((s) => s.type === 'caja' && s.extra.id === id), `${EMO[id]} Toma ${NOM[id].toLowerCase()} de su caja`, 'tomar ' + NOM[id].toLowerCase()); }
+          }
+          const enProceso = stations.filter((s) => s.item && ((s.type === 'tabla' && s.item.st === 'raw') || ((s.type === 'estufa' || s.type === 'horno') && s.item.st !== 'burnt')));
+          if (enProceso.length) { const s = masCerca(enProceso); return paso(s, s.type === 'tabla' ? '🔪 Quédate cerca de la tabla: se está picando' : '⏳ Espera: se está cocinando', '', { espera: true }); }
+          return null;
+        }
+        const siguientePaso = () => (G.held ? pasoConItem(G.held) : pasoLibre());
+
+        let acumGuia = 0;
+        function flechaBorde(st) {
+          const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w || !hh) return false;
+          camera.updateMatrixWorld(); _v.set(st.x, 1.2, st.z).project(camera);
+          const sx = (_v.x * .5 + .5) * w, sy = (-_v.y * .5 + .5) * hh, l = 28, r = w - 28, t = 100, bo = hh - 130;
+          if (sx >= l && sx <= r && sy >= t && sy <= bo) return false;
+          const cx = w / 2, cy = (t + bo) / 2, dx = sx - cx, dy = sy - cy;
+          const k = Math.min(dx > 0 ? (r - cx) / dx : dx < 0 ? (l - cx) / dx : 1e9, dy > 0 ? (bo - cy) / dy : dy < 0 ? (t - cy) / dy : 1e9);
+          flechaEl.style.transform = `translate(${(cx + dx * k).toFixed(1)}px,${(cy + dy * k).toFixed(1)}px) rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
+          return true;
+        }
+        function guiar(dt) {
+          const umbral = S.turnos < 1 ? 3.5 : 8; let hay = null;
+          if (G.mode === 'juego') {
+            G.idle += dt; acumGuia += dt;
+            if (G.idle >= umbral) {
+              if (G.idle - dt < umbral) acumGuia = 1;
+              if (acumGuia >= .2) { acumGuia = 0; try { GU.paso = siguientePaso(); } catch (e) { console.error(e); GU.paso = null; } }
+              hay = GU.paso;
+            } else GU.paso = null;
+          } else GU.paso = null;
+          GU.q = !!(hay && hay.st);
+          if (GU.q) { GU.st = hay.st; if (mk.st !== hay.st) colocarMarca(hay.st); }
+          GU.v += ((GU.q ? 1 : 0) - GU.v) * (1 - Math.exp(-9 * dt));
+          const v = GU.v; mk.g.visible = v > .02;
+          if (mk.g.visible) {
+            const pul = reduce ? .5 : .5 + .5 * Math.sin(tiempo * 5), f = reduce ? 1 : (tiempo * 1.1) % 1;
+            mk.matAnillo.opacity = v * (.6 + .35 * pul); mk.matOnda.opacity = v * (1 - f) * .75; mk.onda.scale.set(1 + f * .3, 1 + f * .3, 1);
+            mk.matCol.opacity = v * (.7 + .3 * pul); mk.matDisco.opacity = v * (.65 + .35 * pul); mk.flecha.material.opacity = v;
+            mk.flecha.position.y = (mk.flecha.userData.y || 3) + (reduce ? 0 : Math.sin(tiempo * 5) * .14);
+          }
+          const cerca = GU.q && target === hay.st;
+          if (GU.q) { const t = cerca && !hay.espera ? '✋ Toca ahora para ' + hay.cerca : hay.lejos; if (t !== GU.texto) { GU.texto = t; guiaEl.textContent = t; } }
+          guiaEl.classList.toggle('on', GU.q);
+          act.classList.toggle('pulsa', GU.q && cerca && !hay.espera);
+          flechaEl.classList.toggle('on', GU.q && !cerca && !hay.espera && flechaBorde(hay.st));
+        }
+
         /* ---------- bucle ---------- */
         let tiempo = 0, aviso = 0;
         const chocan = (nx, nz) => {
@@ -979,7 +1167,7 @@
               if (st.flama) st.flama.material.opacity = encendido ? .55 + Math.sin(tiempo * 14) * .25 : 0;
               if (st.vid) st.vid.material.opacity = encendido ? .55 + Math.sin(tiempo * 9) * .15 : .15;
             }
-            const es = st === target && G.mode === 'juego';
+            const es = (st === target && G.mode === 'juego') || (GU.q && st === GU.st);
             st.hl.material.opacity += ((es ? .45 + Math.sin(tiempo * 7) * .12 : 0) - st.hl.material.opacity) * (1 - Math.exp(-18 * dt));
           }
         }
@@ -1018,10 +1206,11 @@
           const luces = scene.userData.luces; if (luces) luces.forEach((b, i) => { const s = 1 + Math.sin(tiempo * 2 + i) * .18; b.scale.setScalar(s); });
           bars.forEach((b) => { if (b.g.visible) b.g.quaternion.copy(camera.quaternion); });
           colocarCamara(dt);
+          guiar(dt);
         }
         ctx.loop((dt) => { actualizar(dt); renderer.render(scene, camera); });
 
-        wrap.__dbg = { over: (v) => { cam.over = v; colocarCamara(0, true); }, sim: (sec) => { for (let t = 0; t < sec; t += .05) actualizar(.05); }, render: () => renderer.render(scene, camera), RECS, REC, G, p, S, stations, interactuar, sostener, nuevoCliente, presentar, cuenta, terminar, THREE, camera, ponerMesh, redibujarMesa };
+        wrap.__dbg = { guiar, siguientePaso, GU, mk, over: (v) => { cam.over = v; colocarCamara(0, true); }, sim: (sec) => { for (let t = 0; t < sec; t += .05) actualizar(.05); }, render: () => renderer.render(scene, camera), RECS, REC, G, p, S, stations, interactuar, sostener, nuevoCliente, presentar, cuenta, terminar, THREE, camera, ponerMesh, redibujarMesa };
         disposeAll = () => {
           try { ro.disconnect(); } catch (e) {}
           disposables.forEach((d) => { try { d.dispose(); } catch (e) {} });
