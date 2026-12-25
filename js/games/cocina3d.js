@@ -53,6 +53,10 @@
   RECS.forEach((r) => { r.time = Math.round((34 + 8 * r.req.length + (r.cook ? 7 : 0))); });
   const REC = {}; RECS.forEach((r) => (REC[r.id] = r));
   const ESTADO = { chopped: 'picado', cooked: 'cocido', burnt: 'quemado', rawdish: 'crudo', ready: 'listo', raw: '' };
+  /* punto de cocción: jugoso paga menos, a punto paga más; un toque final (cilantro o limón) suma otro poco */
+  const QM = { jugoso: .85, punto: 1.2, cocido: 1 };
+  const calidad = (it) => { const a = (it.pre || []).slice(); if (it.q) a.push(QM[it.q]); const m = a.length ? a.reduce((x, y) => x + y, 0) / a.length : 1; return m * (it.toque ? 1.1 : 1); };
+  const FLAM = ['estufa', 'horno', 'tabla', 'mesa'], IGN = 7, SPREAD = 6.5, ALCANCE = 3.3;
   const CLIENTES = ['Don Lucho', 'Doña Rosa', 'Camila', 'Pancho', 'Javiera', 'Tío Chelo', 'Vicente', 'Fran', 'Tía Gloria', 'Nacho'];
   const SKIN = [0xf4c9a0, 0xe8b088, 0xc98e63, 0xf0bf98, 0xd9a077, 0xb97a52];
   const HAIRC = [0x2b1b14, 0x5a3420, 0xa9703f, 0xd8d8d8, 0x1c1c2e, 0x7a2e1e];
@@ -207,7 +211,7 @@
   @keyframes c3n{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
   @keyframes c3p{0%{box-shadow:4px 4px 0 #0a1b4d,0 0 0 0 #ffd23fee}100%{box-shadow:4px 4px 0 #0a1b4d,0 0 0 18px #ffd23f00}}
   .c3 .tarj .fila.tres{flex-wrap:wrap}
-  .c3 .tarj .fila.tres .go.sec{flex:1 1 40%}
+  .c3 .tarj .fila.tres .go.sec{flex:1 1 28%;font-size:.82rem;padding-left:8px;padding-right:8px}
   .c3 .tarj .fila.tres .go.ya{flex:1 1 100%}
   .c3 .hist{display:flex;gap:10px;align-items:center;text-align:left;margin:6px 0 12px}
   .c3 .hist .mapa{flex:none;width:112px;height:auto;max-height:230px}
@@ -220,6 +224,31 @@
   .c3 .chips span{background:#fff;border:2px solid #0a1b4d;border-radius:999px;padding:2px 8px;font-weight:800;font-size:.72rem;line-height:1.3}
   .c3 .viaje{font-weight:800;background:#ffe27a;border:2.5px solid #0a1b4d;border-radius:12px;padding:6px 10px;box-shadow:2px 2px 0 #0a1b4d}
   .c3 .mon{margin:2px 0 6px}
+  .c3.vest-on>*:not(canvas):not(.ov){visibility:hidden}
+  .c3 .ov.ves{background:transparent;place-items:end center;grid-template-columns:minmax(0,1fr);padding:0;overflow:hidden;pointer-events:none}
+  .c3 .ves .vp{min-width:0;max-width:100%}
+  .c3 .ves .vp{pointer-events:auto;width:min(100%,520px);background:#f1f6ff;border:3px solid #0a1b4d;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -5px 0 #0a1b4d2e;padding:10px 12px calc(12px + var(--sb,0px));animation:c3up 320ms var(--o) both}
+  .c3 .ves .vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.98rem}
+  .c3 .ves .vh span{font-weight:800;background:#ffe27a;border:2px solid #0a1b4d;border-radius:999px;padding:2px 10px;font-size:.84rem}
+  .c3 .ves .vtabs,.c3 .ves .vopts{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .c3 .ves .vtabs::-webkit-scrollbar,.c3 .ves .vopts::-webkit-scrollbar{display:none}
+  .c3 .ves .vtabs{padding:2px 1px 8px}
+  .c3 .ves .vtabs button{flex:none;border:2.5px solid #0a1b4d;border-radius:999px;background:#fff;color:#0a1b4d;font-weight:800;font-size:.8rem;padding:6px 11px;min-height:36px;white-space:nowrap}
+  .c3 .ves .vtabs button.on{background:#2f6bff;color:#f1f6ff;box-shadow:2px 2px 0 #0a1b4d}
+  .c3 .ves .vopts{padding:3px 2px 10px}
+  .c3 .ves .vo{flex:none;width:78px;display:grid;justify-items:center;gap:3px;border:2.5px solid #0a1b4d;border-radius:14px;background:#fff;color:#0a1b4d;padding:7px 4px 6px;font-weight:800;font-size:.7rem;line-height:1.15;text-align:center;box-shadow:2px 2px 0 #0a1b4d}
+  .c3 .ves .vo .sw{width:32px;height:32px;border-radius:50%;border:2.5px solid #0a1b4d;display:grid;place-items:center;font-size:1.05rem;background:#e7eefc}
+  .c3 .ves .vo em{font-style:normal;font-size:.68rem;color:#1b47c9}
+  .c3 .ves .vo.on{background:#dfeaff;outline:3px solid #2f6bff;outline-offset:1px}
+  .c3 .ves .vo.lock em{color:#7a4a00}
+  .c3 .ves .vlist{margin:0 -2px}
+  .c3 .ves .go{width:100%}
+  .c3.short:not(.narrow) .ov.ves{place-items:center end;grid-template-columns:minmax(0,1fr)}
+  .c3.short:not(.narrow) .ves .vp{width:min(54%,380px);max-height:100%;overflow:auto;border:3px solid #0a1b4d;border-right:0;border-radius:20px 0 0 20px;padding:8px 10px}
+  .c3.short:not(.narrow) .ves .vo{width:70px}
+  .c3.short.narrow .ves .vp{padding:8px 10px calc(8px + var(--sb,0px))}
+  .c3.short.narrow .ves .vh{margin-bottom:4px}
+  .c3.short.narrow .ves .vopts{padding-bottom:6px}
   .c3 .tienda{display:grid;gap:8px;margin:8px 0 4px;text-align:left}
   .c3 .mej{display:grid;grid-template-columns:38px 1fr auto;gap:9px;align-items:center;background:#fff;border:2px solid #0a1b4d;border-radius:12px;padding:8px;box-shadow:2px 2px 0 #0a1b4d}
   .c3 .mej .ic{font-size:1.6rem;text-align:center}
@@ -249,7 +278,7 @@
   A.register({
     id: 'cocina3d', name: 'Cocina 3D', cat: 'Cocina', bg: '#9cc9ff',
     desc: 'Camina por la cocina como chef, pica, cocina y sirve a tus clientes.',
-    how: 'Mueve a Antonia con el joystick (o con las flechas / WASD). Toca el botón de la mano (o la barra espaciadora) para tomar, poner y servir. Toma ingredientes de las cajas, pícalos en la tabla, cocínalos si hace falta, arma el plato en la mesa azul y llévaselo a la mesa del cliente antes de que se aburra. Cuando termine de comer, limpia su mesa para cobrar la propina. Si te quedas sin saber qué hacer, el lugar al que debes ir se ilumina. Cada vez que subes de nivel avanzas por Chile, de norte a sur, y cambia la cocina y los platos. Con las monedas puedes mejorar el local. Ojo con el quiltro y con los temblores.',
+    how: 'Mueve a Antonia con el joystick (o con las flechas / WASD). Toca el botón de la mano (o la barra espaciadora) para tomar, poner y servir. Toma ingredientes de las cajas, pícalos en la tabla, cocínalos si hace falta, arma el plato en la mesa azul y llévaselo a la mesa del cliente antes de que se aburra. Cuando termine de comer, limpia su mesa para cobrar la propina. Si te quedas sin saber qué hacer, el lugar al que debes ir se ilumina. Cada vez que subes de nivel avanzas por Chile, de norte a sur, y cambia la cocina y los platos. Vigila la barra de cocción: amarilla es jugoso, verde es a punto (¡paga más!) y café es bien cocido; si se pasa se quema y se prende fuego, que se apaga con las manos libres. En la tabla puedes deslizar el dedo para picar más rápido, y un toque final de cilantro o limón sube el pago. Con las monedas puedes mejorar el local o cambiar la ropa de Antonia en el vestidor. Ojo con el quiltro y con los temblores.',
     icon: '<path d="M16 34q-8-2-8-11t10-9q2-7 12-7t12 7q10 0 10 9t-8 11z" fill="#f1f6ff"/><rect x="18" y="34" width="32" height="20" rx="3" fill="#2f6bff"/><path d="M26 34v20M42 34v20" fill="none" stroke-width="2"/><path d="M12 60h44" stroke-width="4"/>',
     start(ctx) {
       if (!document.getElementById('c3-css')) { const st = document.createElement('style'); st.id = 'c3-css'; st.textContent = CSS; document.head.appendChild(st); }
@@ -285,6 +314,8 @@
         sun.shadow.mapSize.set(2560, 2560); Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 11, bottom: -11, near: 1, far: 45 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
         scene.add(sun);
         const lamp = new THREE.PointLight(0xffd9a0, 18, 14, 1.6); lamp.position.set(0, 4.4, -1); scene.add(lamp);
+        /* relleno frío desde el otro lado: suaviza las sombras duras del sol sin apagarlas */
+        const relleno = new THREE.DirectionalLight(0xb9d2ff, .55); relleno.position.set(-9, 6, 7); scene.add(relleno);
 
         const disposables = [];
         const trk = (o) => { disposables.push(o); return o; };
@@ -350,13 +381,22 @@
           });
           return (caras[k] = trk(t));
         }
+        /* sombra blanda de contacto: oscurece el suelo justo bajo los pies */
+        let blobMat = null, blobGeo = null;
+        function blobSombra(r) {
+          if (!blobMat) {
+            blobGeo = trk(new THREE.PlaneGeometry(1, 1));
+            blobMat = trk(new THREE.MeshBasicMaterial({ map: trk(canvasTex(THREE, 64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(10,24,70,.9)'); gr.addColorStop(.55, 'rgba(10,24,70,.45)'); gr.addColorStop(1, 'rgba(10,24,70,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); })), transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+          }
+          const m = new THREE.Mesh(blobGeo, blobMat); m.rotation.x = -Math.PI / 2; m.scale.set(r * 2, r * 2, 1); m.position.y = .04; m.renderOrder = 2; return m;
+        }
         function persona(o) {
           const ch = !!o.chica;
           const g = new THREE.Group(), skinM = lam(o.skin), shirt = lam(o.shirt), pants = lam(o.pants || 0x24366b);
           const piernas = [], brazos = [];
           [-1, 1].forEach((s) => {
             const p = new THREE.Group(); p.position.set(s * (ch ? .17 : .19), .62, 0);
-            const l = box(ch ? .28 : .32, .5, ch ? .3 : .34, pants, 0, -.25, 0); const zap = box(ch ? .31 : .35, .14, ch ? .38 : .42, lam(0xf1f6ff), 0, -.57, .03); p.add(l, zap); g.add(p); piernas.push(p);
+            const l = box(ch ? .28 : .32, .5, ch ? .3 : .34, pants, 0, -.25, 0); const zap = box(ch ? .31 : .35, .14, ch ? .38 : .42, lam(o.zap || 0xf1f6ff), 0, -.57, .03); p.add(l, zap); g.add(p); piernas.push(p);
             const a = new THREE.Group(); a.position.set(s * (ch ? .49 : .54), 1.5, 0);
             const aw = ch ? .22 : .26;
             const br = box(aw, .64, ch ? .24 : .28, o.apron ? skinM : shirt, 0, -.28, 0); const manga = box(aw + .02, .26, ch ? .26 : .3, shirt, 0, -.04, 0); const mano = sph(ch ? .12 : .14, skinM, 0, -.64, 0);
@@ -364,7 +404,7 @@
           });
           g.add(box(ch ? .72 : .82, .92, ch ? .4 : .44, shirt, 0, 1.08, 0));
           if (o.apron && ch) {
-            const az = lam(0x2f6bff), azo = lam(0x1b47c9);
+            const az = lam(o.ap1 || 0x2f6bff), azo = lam(o.ap2 || 0x1b47c9);
             g.add(box(.6, .66, .06, az, 0, .96, .22)); g.add(box(.46, .2, .07, azo, 0, 1.2, .25));
             g.add(box(.08, .3, .05, az, -.2, 1.4, .2), box(.08, .3, .05, az, .2, 1.4, .2));
             g.add(box(.74, .08, .44, azo, 0, .86, 0));
@@ -382,19 +422,40 @@
             cabeza.add(box(.1, .66, .44, hairM, -.41, .02, -.14), box(.1, .66, .44, hairM, .41, .02, -.14));
             cabeza.add(box(.76, .13, .07, hairM, 0, .285, .375), box(.18, .22, .07, hairM, -.29, .22, .375));
             cabeza.add(box(.1, .14, .05, lam(0x2f6bff), .3, .2, .41));
+          } else if (o.pelo === 'coleta' || o.pelo === 'mono' || o.pelo === 'bob') {
+            /* peinados de Antonia: comparten la parte de arriba y el flequillo */
+            cabeza.add(box(.8, .2, .8, hairM, 0, .33, -.02));
+            cabeza.add(box(.76, .13, .07, hairM, 0, .285, .375), box(.18, .22, .07, hairM, -.29, .22, .375));
+            cabeza.add(box(.1, .14, .05, lam(0x2f6bff), .3, .2, .41));
+            if (o.pelo === 'bob') { cabeza.add(box(.82, .62, .13, hairM, 0, .0, -.41)); cabeza.add(box(.1, .48, .44, hairM, -.41, .08, -.14), box(.1, .48, .44, hairM, .41, .08, -.14)); }
+            else { cabeza.add(box(.82, .5, .13, hairM, 0, .1, -.41)); cabeza.add(box(.1, .4, .4, hairM, -.41, .16, -.16), box(.1, .4, .4, hairM, .41, .16, -.16)); }
+            if (o.pelo === 'coleta') { cabeza.add(box(.18, .86, .18, hairM, 0, -.2, -.6)); cabeza.add(box(.22, .1, .22, lam(0x2f6bff), 0, .2, -.52)); }
+            if (o.pelo === 'mono') { cabeza.add(sph(.23, hairM, 0, .52, -.26)); cabeza.add(box(.24, .08, .24, lam(0x2f6bff), 0, .36, -.26)); }
           } else if (o.pelo !== 'calvo') {
             cabeza.add(box(.78, .22, .78, hairM, 0, .32, -.02)); cabeza.add(box(.78, o.pelo === 'largo' ? .72 : .4, .16, hairM, 0, o.pelo === 'largo' ? -.1 : .12, -.32));
             if (o.pelo === 'largo') { cabeza.add(box(.14, .5, .5, hairM, -.38, .02, -.08)); cabeza.add(box(.14, .5, .5, hairM, .38, .02, -.08)); }
             if (o.pelo === 'cola') { cabeza.add(sph(.15, hairM, 0, .22, -.5)); cabeza.add(box(.14, .5, .14, hairM, 0, -.1, -.48)); }
           }
-          if (o.sombrero === 'chef') {
-            const ch2 = new THREE.Group(); const w = lam(0xffffff);
-            ch2.add(cyl(.38, .38, .42, w, 24, 0, .56, 0)); ch2.add(sph(.46, w, 0, .96, 0, 1, .7, 1)); ch2.add(sph(.28, w, .24, .98, .1)); ch2.add(sph(.28, w, -.24, .98, -.08)); ch2.add(cyl(.385, .385, .1, lam(0x2f6bff), 24, 0, .38, 0));
-            if (o.pelo === 'lacia') ch2.position.y = .07; cabeza.add(ch2);
+          if (o.sombrero === 'chef' || o.sombrero === 'chefazul') {
+            const ch2 = new THREE.Group(), az = o.sombrero === 'chefazul'; const w = lam(az ? 0x3d7bff : 0xffffff);
+            ch2.add(cyl(.38, .38, .42, w, 24, 0, .56, 0)); ch2.add(sph(.46, w, 0, .96, 0, 1, .7, 1)); ch2.add(sph(.28, w, .24, .98, .1)); ch2.add(sph(.28, w, -.24, .98, -.08)); ch2.add(cyl(.385, .385, .1, lam(az ? 0xf1f6ff : 0x2f6bff), 24, 0, .38, 0));
+            if (o.pelo !== 'calvo') ch2.position.y = .07; cabeza.add(ch2);
+          } else if (o.sombrero === 'boina') {
+            const bo = lam(o.gcol || 0x1b47c9); cabeza.add(cyl(.5, .46, .13, bo, 24, .06, .45, 0), cyl(.44, .5, .08, bo, 24, .06, .38, 0), sph(.05, bo, .06, .53, 0));
+          } else if (o.sombrero === 'panuelo') {
+            const pa = lam(o.gcol || 0x2f6bff); cabeza.add(box(.84, .14, .84, pa, 0, .33, 0), box(.82, .1, .82, pa, 0, .42, 0), box(.2, .2, .16, pa, .0, .3, -.48), box(.1, .3, .06, pa, -.1, .12, -.52), box(.1, .26, .06, pa, .1, .14, -.52));
+          } else if (o.sombrero === 'gorra') {
+            const go = lam(o.gcol || 0x2f6bff); cabeza.add(box(.82, .22, .82, go, 0, .4, 0), box(.82, .06, .42, go, 0, .32, .58), box(.16, .05, .16, lam(0xf1f6ff), 0, .52, .0));
+          } else if (o.sombrero === 'chupalla') {
+            const pj = lam(0xe6c98a); cabeza.add(cyl(.8, .8, .05, pj, 30, 0, .42, 0), cyl(.34, .4, .34, pj, 22, 0, .6, 0), cyl(.405, .405, .1, lam(o.gcol || 0x1b47c9), 22, 0, .47, 0));
+          } else if (o.sombrero === 'lana') {
+            const la = lam(o.gcol || 0x2f6bff); cabeza.add(sph(.47, la, 0, .38, -.02, 1, .85, 1), box(.84, .16, .84, lam(0xf1f6ff), 0, .3, 0), sph(.13, lam(0xf1f6ff), 0, .84, 0));
           }
+          if (o.aros) { const or = lam(0xf0c24a); cabeza.add(sph(.075, or, -.4, -.14, .06), sph(.075, or, .4, -.14, .06)); }
           if (o.gorro) { cabeza.add(box(.8, .2, .8, lam(o.gorro), 0, .38, 0)); cabeza.add(box(.8, .06, .36, lam(o.gorro), 0, .3, .5)); }
           if (o.lentes) { const lm = lam(0x0a1b4d); cabeza.add(box(.24, .2, .03, lm, -.17, .04, .37), box(.24, .2, .03, lm, .17, .04, .37), box(.12, .04, .03, lm, 0, .06, .37)); }
-          g.userData = { piernas, brazos, cabeza, matCara, skin: o.skin, chica: ch };
+          const sombra = blobSombra(ch ? .72 : .8); g.add(sombra);
+          g.userData = { piernas, brazos, cabeza, matCara, skin: o.skin, chica: ch, sombra };
           return g;
         }
         const mood = (p, m) => { p.userData.matCara.map = cara(m, p.userData.skin, p.userData.chica); p.userData.matCara.needsUpdate = true; };
@@ -404,9 +465,9 @@
           papa: 0xc9a06a, choclo: 0xf2cf45, porotos: 0xd88a8a, queso: 0xf8d65a, huevo: 0xfaf3e0, leche: 0xf8fbff, manjar: 0x9a5a22, bistec: 0xc9564e, chorizo: 0x9d3a2e, jamon: 0xf2a3ab, machas: 0xf0e4d4, cilantro: 0x4fae52, cordero: 0xd9876a };
         const COLP = { papa: 0xf0dfa8, pescado: 0xf4eadb, carne: 0xd9726c };
         const mezcla = (c, t, k) => { const a = new THREE.Color(c), b = new THREE.Color(t); return a.lerp(b, k).getHex(); };
-        const tono = (id, st) => (st === 'burnt' ? 0x1d1a18 : st === 'cooked' ? mezcla(COL[id], 0x7a4a22, .5) : st === 'chopped' && COLP[id] ? COLP[id] : COL[id]);
-        function ingMesh(id, st) {
-          const g = new THREE.Group(), c = tono(id, st), m = lam(c);
+        const tono = (id, st, q) => (st === 'burnt' ? 0x1d1a18 : st === 'cooked' ? mezcla(COL[id], 0x7a4a22, q === 'jugoso' ? .26 : q === 'cocido' ? .72 : .5) : st === 'chopped' && COLP[id] ? COLP[id] : COL[id]);
+        function ingMesh(id, st, q) {
+          const g = new THREE.Group(), c = tono(id, st, q), m = lam(c);
           if (st === 'chopped') {
             const n = 6; for (let i = 0; i < n; i++) {
               const a = i / n * 6.28, r = .13 + (i % 2) * .05;
@@ -459,9 +520,9 @@
         const tor = (r, t, mat, x, y, z, rx) => { const m = new THREE.Mesh(trk(new THREE.TorusGeometry(r, t, 8, 28)), mat); m.rotation.x = rx == null ? Math.PI / 2 : rx; m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; return m; };
         const SINPLATO = ['paila', 'curanto', 'asado', 'cordero'];
         function platoBase(g, conPlato) { if (conPlato === false) return; g.add(cyl(.42, .36, .06, lam(0xffffff), 28, 0, .03, 0)); const r = new THREE.Mesh(trk(new THREE.TorusGeometry(.4, .028, 8, 32)), lam(0x2f6bff)); r.rotation.x = Math.PI / 2; r.position.y = .06; g.add(r); }
-        function platoMesh(id, st) {
+        function platoMesh(id, st, q, toque) {
           const g = new THREE.Group(), crudo = st === 'rawdish', quem = st === 'burnt';
-          const c = (v) => (quem ? 0x1d1a18 : crudo ? mezcla(v, 0xf0e6cc, .7) : v);
+          const c = (v) => (quem ? 0x1d1a18 : crudo ? mezcla(v, 0xf0e6cc, .7) : q === 'jugoso' ? mezcla(v, 0xf0e6cc, .16) : q === 'cocido' ? mezcla(v, 0x2a1708, .16) : v);
           const L = (v, o) => lam(c(v), o);
           if (id === 'mote') {
             g.add(cyl(.2, .17, .6, lam(0xffffff, { transparent: true, opacity: .4 }), 20, 0, .3, 0));
@@ -648,9 +709,14 @@
             g.add(sph(.15, L(0xfffcf2), .02, .3, .0, 1.35, .2, 1.15)); g.add(sph(.065, L(0xf5b800), .0, .335, .0, 1, .75, 1));
             for (let k = 0; k < 7; k++) g.add(box(.04, .012, .03, L(0x4fae52), Math.cos(k * 2.4) * .27, .22 + (k % 3) * .02, Math.sin(k * 2.4) * .27));
           }
+          if (toque && !quem) {
+            const bb = new THREE.Box3().setFromObject(g), top = bb.max.y;
+            if (toque === 'cilantro') { for (let k = 0; k < 11; k++) { const a = k * 2.4, r = .02 + (k % 4) * .035, h2 = box(.05, .012, .035, lam(0x3f9d44), Math.cos(a) * r, top + .004 + (k % 3) * .006, Math.sin(a) * r, false); h2.rotation.y = k * 1.1; g.add(h2); } }
+            else if (toque === 'limon') { [[.34, .3, .5], [.22, .38, -.3]].forEach(([x, z, r]) => { const w = cyl(.075, .075, .035, lam(0xf4d34e), 12, x, .12, z); w.rotation.x = Math.PI / 2; w.rotation.z = r; g.add(w, cyl(.05, .05, .04, lam(0xfbf0a8), 12, x, .12, z + .002)); }); }
+          }
           return g;
         }
-        const itemMesh = (it) => (it.k === 'dish' ? platoMesh(it.id, it.st) : ingMesh(it.id, it.st));
+        const itemMesh = (it) => (it.k === 'dish' ? platoMesh(it.id, it.st, it.q, it.toque) : ingMesh(it.id, it.st, it.q));
         const itemEmo = (it) => (it.k === 'dish' ? REC[it.id].emo : EMO[it.id]);
         const itemNom = (it) => (it.k === 'dish' ? REC[it.id].name : NOM[it.id]);
 
@@ -688,8 +754,11 @@
           bg.renderOrder = 10; fl.renderOrder = 11;
           const ic = new THREE.Sprite(trk(new THREE.SpriteMaterial({ map: emojiTex('🍳'), transparent: true, depthTest: false, depthWrite: false })));
           ic.scale.set(.52, .52, 1); ic.position.set(0, .4, 0); ic.renderOrder = 12; ic.visible = false;
-          g.add(bg, fl, ic); g.visible = false; scene.add(g);
-          const b = { g, fl, fm, set(v, c, emo) { g.visible = true; fl.scale.x = Math.max(.001, Math.min(1, v)); if (c != null) fm.color.setHex(c); if (emo) { ic.material.map = emojiTex(emo); ic.visible = true; } else ic.visible = false; }, hide() { g.visible = false; } };
+          const lb = new THREE.Sprite(trk(new THREE.SpriteMaterial({ map: etiqueta('Listo', { size: 34 }), transparent: true, depthTest: false, depthWrite: false })));
+          lb.scale.set(1.45, .54, 1); lb.position.set(0, .86, 0); lb.renderOrder = 12; lb.visible = false;
+          g.add(bg, fl, ic, lb); g.visible = false; scene.add(g);
+          const LBG = { 'Jugoso': '#ffe27a', '¡A punto!': '#8be0a4', 'Bien cocido': '#e6b27a', '¡Se quema!': '#ff9a8a', '¡Fuego!': '#ff9a8a', 'Apagando': '#9cc9ff' };
+          const b = { g, fl, fm, lab: '', set(v, c, emo, lab) { g.visible = true; fl.scale.x = Math.max(.001, Math.min(1, v)); if (c != null) fm.color.setHex(c); if (emo) { ic.material.map = emojiTex(emo); ic.visible = true; } else ic.visible = false; if (lab !== b.lab) { b.lab = lab || ''; if (lab) lb.material.map = etiqueta(lab, { size: 34, bg: LBG[lab] || '#f1f6ff' }); lb.visible = !!lab; } }, hide() { g.visible = false; } };
           bars.push(b); return b;
         }
         const glowMat = trk(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .0, depthWrite: false }));
@@ -826,6 +895,24 @@
           const luces = [];
           for (let i = 0; i < 22; i++) { const x = -9.6 + i * .915, y = 4.45 - Math.sin(i / 16 * Math.PI) * -.0 - Math.sin((i % 4) / 4 * Math.PI) * .12; const b = sph(.09, trk(new THREE.MeshBasicMaterial({ color: [0xfff1c2, 0xbfe0ff, 0xffe1a8][i % 3] })), x, y, -5.2); scene.add(b); luces.push(b); if (Math.abs(x) < 2.3) b.visible = false; }
           scene.userData.luces = luces;
+          /* luz que entra por las ventanas: haces suaves + polvo flotando + halo en las ampolletas */
+          {
+            const tHaz = trk(canvasTex(THREE, 64, 128, (g, w, hh) => { const gx = g.createLinearGradient(0, 0, w, 0); gx.addColorStop(0, 'rgba(255,255,255,0)'); gx.addColorStop(.5, 'rgba(255,255,255,1)'); gx.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gx; g.fillRect(0, 0, w, hh); g.globalCompositeOperation = 'destination-in'; const gy = g.createLinearGradient(0, 0, 0, hh); gy.addColorStop(0, 'rgba(0,0,0,1)'); gy.addColorStop(.7, 'rgba(0,0,0,.35)'); gy.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gy; g.fillRect(0, 0, w, hh); }));
+            AMB.hazMat = trk(new THREE.MeshBasicMaterial({ map: tHaz, color: 0xfff0d8, transparent: true, opacity: .13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+            [-8.2, -4.9, 4.9, 8.2].forEach((x) => {
+              const gg = trk(new THREE.BufferGeometry()), dxb = x < 0 ? 1.1 : -1.1;
+              const V = [x - 1, 3.5, -5.5, x + 1, 3.5, -5.5, x + dxb - 1.5, .05, -2.5, x + dxb + 1.5, .05, -2.5];
+              gg.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 0, 0, 1, 0], 2)); gg.setIndex([0, 2, 1, 1, 2, 3]);
+              const hz = new THREE.Mesh(gg, AMB.hazMat); hz.renderOrder = 3; scene.add(hz);
+            });
+            const N = 46, pos = new Float32Array(N * 3), fase = new Float32Array(N);
+            for (let i = 0; i < N; i++) { pos[i * 3] = -10 + Math.random() * 20; pos[i * 3 + 1] = .6 + Math.random() * 3.2; pos[i * 3 + 2] = -5 + Math.random() * 2.6; fase[i] = Math.random() * 6.28; }
+            const mg = trk(new THREE.BufferGeometry()); mg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const tMota = trk(canvasTex(THREE, 32, 32, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); }));
+            const motas = new THREE.Points(mg, trk(new THREE.PointsMaterial({ map: tMota, color: 0xfff6e0, size: .09, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false })));
+            motas.frustumCulled = false; motas.renderOrder = 3; scene.add(motas); AMB.motas = { pts: motas, pos, fase };
+            luces.forEach((b) => { const h = new THREE.Sprite(trk(new THREE.SpriteMaterial({ map: tMota, color: b.material.color.getHex(), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }))); h.scale.set(.55, .55, 1); h.position.copy(b.position); scene.add(h); b.userData.halo = h; });
+          }
           /* alfombra y plantas */
           const alf = new THREE.Mesh(trk(new THREE.PlaneGeometry(4.6, 2.4)), trk(new THREE.MeshLambertMaterial({ map: canvasTex(THREE, 256, 128, (g, w, hh) => { g.fillStyle = '#2f6bff'; g.fillRect(0, 0, w, hh); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#9cc9ff' : '#f1f6ff'; g.fillRect(14 + i * 6, 14 + i * 6, w - 28 - i * 12, hh - 28 - i * 12); g.fillStyle = i % 2 ? '#f1f6ff' : '#2f6bff'; g.fillRect(16 + i * 6, 16 + i * 6, w - 32 - i * 12, hh - 32 - i * 12); } }) })));
           alf.rotation.x = -Math.PI / 2; alf.position.set(-.4, .015, 1.75); alf.receiveShadow = true; scene.add(alf); AMB.alf = alf;
@@ -956,11 +1043,11 @@
             return g;
           }
         };
-        function colorLuces() { const z = zonaDe(S.level), l = scene.userData.luces || []; l.forEach((b, i) => b.material.color.setHex(S.up.salon >= 3 ? [0xffd86a, 0xfff1c2, 0xffe1a8][i % 3] : z.ban[i % 4])); }
+        function colorLuces() { const z = zonaDe(S.level), l = scene.userData.luces || []; l.forEach((b, i) => { b.material.color.setHex(S.up.salon >= 3 ? [0xffd86a, 0xfff1c2, 0xffe1a8][i % 3] : z.ban[i % 4]); if (b.userData.halo) b.userData.halo.material.color.copy(b.material.color); }); }
         function aplicarZona(z) {
           if (AMB.zona === z.id) return; AMB.zona = z.id;
           scene.background.setHex(z.cielo); scene.fog.color.setHex(z.cielo);
-          hemi.color.setHex(z.hemi[0]); hemi.groundColor.setHex(z.hemi[1]); sun.color.setHex(z.sol); lamp.color.setHex(z.luz);
+          hemi.color.setHex(z.hemi[0]); hemi.groundColor.setHex(z.hemi[1]); sun.color.setHex(z.sol); lamp.color.setHex(z.luz); if (AMB.hazMat) AMB.hazMat.color.setHex(z.sol);
           AMB.pared.material.map = azulejoZ(z.ac); AMB.pared.material.needsUpdate = true;
           AMB.piso.material.map = pisoZ(z.piso); AMB.piso.material.needsUpdate = true;
           AMB.vent.forEach((v) => { v.material.map = ventanaZ(z.id); v.material.needsUpdate = true; });
@@ -985,13 +1072,40 @@
         }
         aplicarZona(zonaDe(S.level)); aplicarSalon();
 
+        /* ---------- vestidor de Antonia ---------- */
+        const ROPA = {
+          pelo: [['cafe', 'Castaño', 0x3b2418, 0], ['negro', 'Negro', 0x15121a, 0], ['caoba', 'Caoba', 0x6a2c1a, 40], ['rubio', 'Rubio', 0xc9a05a, 60], ['cobrizo', 'Cobrizo', 0xa4421f, 60], ['azulnoche', 'Azul noche', 0x1e3a8a, 120], ['celeste', 'Celeste', 0x59b7ff, 140], ['platino', 'Platino', 0xe5e8f0, 140]],
+          peinado: [['lacia', 'Lacia', '💇‍♀️', 0], ['coleta', 'Cola alta', '🎀', 50], ['mono', 'Moño', '🍥', 50], ['bob', 'Melena corta', '✂️', 60]],
+          gorro: [['chef', 'Gorro de chef', '🧑‍🍳', 0], ['chefazul', 'Gorro azul', '🔵', 60], ['boina', 'Boina', '🎨', 70], ['panuelo', 'Pañuelo', '🧣', 50], ['gorra', 'Gorra', '🧢', 50], ['chupalla', 'Chupalla', '👒', 90], ['lana', 'Gorro de lana', '🧶', 70], ['ninguno', 'Sin gorro', '🚫', 0]],
+          delantal: [['azul', 'Azul', 0x2f6bff, 0, 0x1b47c9], ['celeste', 'Celeste', 0x7ab8ff, 40, 0x4a8fe6], ['marino', 'Marino', 0x1b2f7a, 40, 0x0f1c4d], ['blanco', 'Blanco', 0xf1f6ff, 40, 0xbcd0f5], ['verde', 'Verde cilantro', 0x3f9d44, 70, 0x2c7a30], ['rojo', 'Rojo chileno', 0xd52b1e, 70, 0x9c1a12], ['dorado', 'Dorado', 0xf0c24a, 120, 0xc8972a]],
+          blusa: [['blanco', 'Blanca', 0xffffff, 0], ['celeste', 'Celeste', 0xcfe4ff, 30], ['negro', 'Negra', 0x20243a, 40], ['rojo', 'Roja', 0xe35b52, 40], ['amarillo', 'Amarilla', 0xf4d34e, 40]],
+          zapatos: [['blanco', 'Blancas', 0xf1f6ff, 0], ['azul', 'Azules', 0x2f6bff, 30], ['rojo', 'Rojas', 0xe8483c, 30], ['negro', 'Negras', 0x20243a, 30], ['dorado', 'Doradas', 0xf0c24a, 100]],
+          extra: [['sin', 'Nada', '·', 0], ['aros', 'Aros dorados', '💛', 50], ['lentes', 'Lentes oscuros', '🕶️', 80]]
+        };
+        const ROPAN = { pelo: ['Pelo', '🎨'], peinado: ['Peinado', '💇‍♀️'], gorro: ['Gorro', '🧑‍🍳'], delantal: ['Delantal', '🎽'], blusa: ['Blusa', '👚'], zapatos: ['Zapatillas', '👟'], extra: ['Extras', '✨'] };
+        S.look = Object.assign({ pelo: 'cafe', peinado: 'lacia', gorro: 'chef', delantal: 'azul', blusa: 'blanco', zapatos: 'blanco', extra: 'sin' }, S.look || {}); S.own = S.own || {};
+        const rItem = (cat, id) => ROPA[cat].find((x) => x[0] === id) || ROPA[cat][0];
+        const rPrecio = (cat, it) => (cat === 'delantal' ? it[3] : cat === 'pelo' || cat === 'blusa' || cat === 'zapatos' ? it[3] : it[3]);
+        const rTengo = (cat, it) => rPrecio(cat, it) === 0 || !!S.own[cat + ':' + it[0]];
+        function opcionesAntonia() {
+          const L = S.look, pe = rItem('pelo', L.pelo), de = rItem('delantal', L.delantal), bl = rItem('blusa', L.blusa), za = rItem('zapatos', L.zapatos), go = rItem('gorro', L.gorro);
+          const gcol = { boina: 0x1b47c9, panuelo: 0x2f6bff, gorra: 0x2f6bff, lana: 0x2f6bff, chupalla: 0x1b47c9 }[go[0]];
+          return { skin: 0xf0bf98, shirt: bl[2], hair: pe[2], pelo: L.peinado, sombrero: go[0] === 'ninguno' ? null : go[0], gcol, ap1: de[2], ap2: de[4], zap: za[2], lentes: L.extra === 'lentes', aros: L.extra === 'aros', apron: true, chica: true };
+        }
         /* ---------- jugadora ---------- */
         const p = { x: 0, z: 2, vx: 0, vz: 0, yaw: 0, fx: 0, fz: -1, t: 0, work: 0, arms: 0 };
-        p.mesh = persona({ skin: 0xf0bf98, shirt: 0xffffff, hair: 0x3b2418, pelo: 'lacia', sombrero: 'chef', apron: true, chica: true });
+        p.mesh = persona(opcionesAntonia());
         p.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
-        { const nm = sprite(etiqueta('Antonia', { size: 46, bg: '#2f6bff', color: '#f1f6ff' }), 1.9, .72, 3.65); p.mesh.add(nm); }
+        { const nm = sprite(etiqueta('Antonia', { size: 46, bg: '#2f6bff', color: '#f1f6ff' }), 1.9, .72, 3.65); p.mesh.add(nm); p.nom = nm; }
         p.hold = new THREE.Group(); p.hold.position.set(0, 1.5, .72); p.mesh.add(p.hold); scene.add(p.mesh);
         p.mesh.position.set(p.x, 0, p.z);
+        function rehacerJugadora() {
+          const v = p.mesh, pos = v.position.clone(), ry = v.rotation.y; scene.remove(v);
+          p.mesh = persona(opcionesAntonia()); p.mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+          p.nom = sprite(etiqueta('Antonia', { size: 46, bg: '#2f6bff', color: '#f1f6ff' }), 1.9, .72, 3.65); p.nom.visible = !cam.foco; p.mesh.add(p.nom);
+          p.hold = new THREE.Group(); p.hold.position.set(0, 1.5, .72); p.mesh.add(p.hold); scene.add(p.mesh); p.mesh.position.copy(pos); p.mesh.rotation.y = ry;
+          if (typeof heldMesh !== 'undefined' && heldMesh) { heldMesh = null; if (G.held) sostener(G.held); }
+        }
 
         /* ---------- estado de juego ---------- */
         const G = { mode: 'intro', t: TURNO, earned: 0, served: 0, lost: 0, goal: 0, clientes: [], spawnT: 1, held: null, pausa: false, id: 0, idle: 0 };
@@ -1060,7 +1174,7 @@
         function intentarArmar(st, manual) {
           const r = exacta(st); if (!r) return false;
           if (!manual && ambigua(r)) return false;
-          st.items = [{ k: 'dish', id: r.id, st: r.cook ? 'rawdish' : 'ready' }]; redibujarMesa(st);
+          st.items = [{ k: 'dish', id: r.id, st: r.cook ? 'rawdish' : 'ready', pre: st.items.filter((x) => x.q).map((x) => QM[x.q]) }]; redibujarMesa(st);
           ctx.beep(780, .12, 'sine', .06); ctx.later(() => ctx.beep(990, .14, 'sine', .06), 90);
           confeti(st.x + st.slotX[0], 1.4, st.z, ['✨', '⭐'], 7); toast('¡Listo: ' + r.name + '!'); return true;
         }
@@ -1080,6 +1194,7 @@
           if (G.mode !== 'juego') return;
           const st = target; if (!st) { if (G.held) toast('Acércate a una estación'); return; }
           const hd = G.held;
+          if (st.fuego) { if (hd) { toast('Deja lo que llevas en una mesa libre para apagar el fuego'); return; } if (!st.apagando) { st.apagando = true; ctx.beep(380, .1, 'triangle', .05); } return; }
           if (st.type === 'caja') { if (hd) { toast('Ya llevas algo en las manos'); return; } sostener({ k: 'ing', id: st.extra.id, st: 'raw' }); ctx.beep(520, .06, 'triangle', .05); return; }
           if (st.type === 'basura') { if (!hd) return; sostener(null); ctx.beep(200, .12, 'triangle', .05); confeti(st.x, 1.3, st.z, ['💨'], 3); return; }
           if (st.type === 'tabla') {
@@ -1100,6 +1215,10 @@
             if (hd) {
               if (hd.st === 'burnt') { toast('Eso está quemado: a la basura'); return; }
               if (hd.st === 'rawdish' || hd.st === 'ready') { if (st.items.length) { toast('La mesa tiene que estar libre'); return; } }
+              else if (st.items.length === 1 && st.items[0].k === 'dish' && st.items[0].st === 'ready' && hd.k === 'ing' && hd.st === 'chopped' && (hd.id === 'cilantro' || hd.id === 'limon')) {
+                const d0 = st.items[0]; if (d0.toque) { toast('Ese plato ya tiene su toque final'); return; }
+                d0.toque = hd.id; sostener(null); redibujarMesa(st); ctx.beep(900, .08, 'sine', .06); ctx.later(() => ctx.beep(1200, .1, 'sine', .05), 70); confeti(st.x, 1.5, st.z, ['✨', hd.id === 'limon' ? '🍋' : '🌿'], 6); toast('✨ Toque final: +10%'); return;
+              }
               else if (st.items.length && st.items[0].k === 'dish') { toast('Recoge primero el plato'); return; }
               if (st.items.length >= 4) { toast('La mesa está llena'); return; }
               st.items.push(hd); sostener(null); redibujarMesa(st); ctx.beep(500, .05, 'triangle', .05); intentarArmar(st);
@@ -1127,11 +1246,12 @@
         function interactuar() { const a = firmaEstado(); accion(); if (firmaEstado() !== a) G.idle = 0; }
         function entregar(it, st) {
           const c = st.cli; if (!c) return;
-          const frac = Math.max(0, c.pat / c.max), pago = c.rec.price;
-          c.propina = Math.round(c.rec.price * .6 * frac * bonoPropina());
+          const cal = calidad(it), frac = Math.max(0, c.pat / c.max), pago = Math.round(c.rec.price * cal);
+          c.propina = Math.round(pago * .6 * frac * bonoPropina());
           G.earned += pago; G.served++; S.coins += pago; guardar(); ctx.setScore(G.earned);
-          sostener(null); c.fase = 'come'; c.te = 0; mood(c.mesh, 'feliz'); c.burbuja.visible = false; c.bar.hide();
-          st.platoG = platoMesh(it.id, 'ready'); st.platoG.position.copy(st.anchor); st.platoG.scale.setScalar(.95); st.g.add(st.platoG);
+          sostener(null); p.fiesta = .9; c.fase = 'come'; c.te = 0; mood(c.mesh, 'feliz'); c.burbuja.visible = false; c.bar.hide();
+          st.platoG = platoMesh(it.id, 'ready', it.q, it.toque); st.platoG.position.copy(st.anchor); st.platoG.scale.setScalar(.95); st.g.add(st.platoG);
+          if (cal >= 1.1) chispa(etiqueta('⭐ ¡A punto! +' + Math.round((cal - 1) * 100) + '%', { size: 30, bg: '#8be0a4' }), st.x, 3.05, st.z + .3, { size: 1.5, vy: .9, life: 1.3, grow: .2 }); else if (cal <= .92) chispa(etiqueta('Jugoso: ' + Math.round((cal - 1) * 100) + '%', { size: 30, bg: '#ffe27a' }), st.x, 3.05, st.z + .3, { size: 1.4, vy: .9, life: 1.1, grow: .2 });
           confeti(st.x, 2.2, st.z, ['❤️', '🪙', '⭐'], 8); chispa(etiqueta('+' + pago + ' 🪙', { size: 40, bg: '#f1f6ff' }), st.x, 2.6, st.z + .3, { size: 1.3, vy: 1.1, life: 1.1, grow: .2 });
           ctx.beep(880, .12, 'sine', .07); ctx.later(() => ctx.beep(1175, .16, 'sine', .07), 110);
           c.card && c.card.classList.add('fuera'); hud();
@@ -1182,6 +1302,7 @@
         /* ---------- turno ---------- */
         function reiniciarCocina() {
           G.clientes.slice().forEach(quitarCliente);
+          stations.forEach((st) => { if (st.fuego) apagar(st, true); st.ign = 0; st.apagando = false; });
           stations.forEach((st) => { st.item = null; if (st.itemG) { st.g.remove(st.itemG); st.itemG = null; } if (st.bar) st.bar.hide(); if (st.items) { st.items = []; redibujarMesa(st); } });
           delTipo('entrega').forEach((t) => { if (t.platoG) { t.g.remove(t.platoG); t.platoG = null; } if (t.icono) { t.g.remove(t.icono); t.icono = null; } t.estado = 'libre'; t.cli = null; t.limpiando = false; t.limp = 0; t.propina = 0; t.bar.hide(); });
           G.quake.desl.forEach((d) => scene.remove(d.mesh)); G.quake = nuevoQuake();
@@ -1235,6 +1356,35 @@
           };
           dibuja();
         }
+        function vestidor(volver) {
+          const o = overlay('<div class="vp"></div>'); o.classList.add('ves'); const vp = o.firstChild;
+          wrap.classList.add('vest-on'); cam.foco = true; p.nom.visible = false; stations.forEach((s2) => { s2.g.visible = false; }); scene.children.forEach((c) => { if (c.isSprite) c.visible = false; }); D.mesh.visible = false; sostener(null); p.x = 0; p.z = 2; p.vx = p.vz = 0; p.yaw = .35; colocarCamara(0, true);
+          let cat = 'gorro';
+          cam.medirV = () => { const W0 = Math.max(1, wrap.clientWidth), H0 = Math.max(1, wrap.clientHeight); cam.lado = wrap.classList.contains('short') && !wrap.classList.contains('narrow'); cam.pf = Math.min(.72, vp.offsetHeight / H0); cam.pw = Math.min(.7, vp.offsetWidth / W0); };
+          const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+          const dibuja = () => {
+            const sc = vp.querySelector('.vopts') ? vp.querySelector('.vopts').scrollLeft : 0, st0 = vp.querySelector('.vtabs') ? vp.querySelector('.vtabs').scrollLeft : 0;
+            vp.innerHTML = `<div class="vh"><b>👗 Vestidor de Antonia</b><span>🪙 ${S.coins}</span></div><div class="vtabs">${Object.keys(ROPA).map((k) => `<button data-c="${k}" class="${k === cat ? 'on' : ''}">${ROPAN[k][1]} ${ROPAN[k][0]}</button>`).join('')}</div><div class="vopts">${ROPA[cat].map((it) => {
+              const pr = rPrecio(cat, it), tengo = rTengo(cat, it), on = S.look[cat] === it[0];
+              const sw = typeof it[2] === 'number' ? `<i class="sw" style="background:${cat === 'delantal' ? `linear-gradient(135deg,${hex(it[2])} 55%,${hex(it[4])} 55%)` : hex(it[2])}"></i>` : `<i class="sw">${it[2]}</i>`;
+              return `<button class="vo ${on ? 'on' : ''} ${tengo ? '' : 'lock'}" data-id="${it[0]}">${sw}<span>${it[1]}</span><em>${on ? '✓ puesto' : tengo ? 'Es tuyo' : '🪙 ' + pr}</em></button>`;
+            }).join('')}</div><button class="go ok">Listo</button>`;
+            vp.querySelector('.vopts').scrollLeft = sc; vp.querySelector('.vtabs').scrollLeft = st0;
+            vp.querySelectorAll('.vtabs button').forEach((b) => { b.onclick = () => { cat = b.dataset.c; ctx.beep(600, .04, 'triangle', .04); dibuja(); }; });
+            vp.querySelectorAll('.vo').forEach((b) => {
+              b.onclick = () => {
+                const it = rItem(cat, b.dataset.id);
+                if (!rTengo(cat, it)) {
+                  const pr = rPrecio(cat, it); if (S.coins < pr) { toast('Te faltan ' + (pr - S.coins) + ' monedas'); ctx.beep(200, .12, 'triangle', .05); return; }
+                  S.coins -= pr; S.own[cat + ':' + it[0]] = true; ctx.beep(880, .1, 'sine', .07); ctx.beep(1320, .14, 'sine', .06); confeti(p.x, 2.2, p.z, ['✨', '🪙'], 6);
+                } else ctx.beep(700, .05, 'triangle', .05);
+                S.look[cat] = it[0]; guardar(); rehacerJugadora(); p.work = 0; dibuja();
+              };
+            });
+            vp.querySelector('.ok').onclick = () => { cam.foco = false; cam.medirV = null; p.nom.visible = true; stations.forEach((s2) => { s2.g.visible = true; }); scene.children.forEach((c) => { if (c.isSprite) c.visible = true; }); D.mesh.visible = true; wrap.classList.remove('vest-on'); o.remove(); p.yaw = Math.PI; p.mesh.rotation.y = Math.PI; colocarCamara(0, true); ctx.beep(760, .08, 'sine', .06); volver(); };
+          };
+          dibuja(); cam.medirV();
+        }
         function presentar() {
           G.mode = 'intro'; const z = zonaDe(S.level); aplicarZona(z); aplicarSalon(); reiniciarCocina();
           S.zv = S.zv || {};
@@ -1242,11 +1392,12 @@
           function mostrarTurno() {
             const nuevas = RECS.filter((r) => r.lvl === S.level);
             let pasos = S.visto ? '' : `<div class="pasos"><div><span>🕹️</span>Mueve a Antonia con el joystick de la izquierda (o con las flechas).</div><div><span>✋</span>El botón de la mano toma y deja cosas en la estación que tienes enfrente.</div><div><span>🔪</span>Deja el ingrediente en la tabla y quédate cerca: se pica solo.</div><div><span>🍳</span>La estufa y el horno cocinan, pero ¡no los dejes quemar!</div><div><span>🍽️</span>Arma el plato en la mesa azul y llévaselo al cliente en su mesa. Cuando se vaya, límpiala: deja propina.</div><div><span>💡</span>Si no sabes qué hacer, espera: el lugar al que ir se ilumina.</div></div>`;
-            const nt = []; if (S.visto && S.turnos >= 1 && !S.vp) nt.push('<div><span>🐕</span>El quiltro te sigue por la cocina… y a veces roba un ingrediente. ¡Corre y atrápalo!</div>'); if (S.level >= 2 && !S.vq) nt.push('<div><span>🌎</span>¡En Chile tiembla! Si suena el aviso, agárrate: las cosas de las mesas resbalan y la paciencia se detiene un momento.</div>');
-            if (nt.length) { pasos += `<div class="pasos">${nt.join('')}</div>`; if (S.turnos >= 1) S.vp = true; if (S.level >= 2) S.vq = true; }
-            const o = overlay(`<div class="tarj"><p class="peq">${z.emo} ${z.nom} · ${z.lugar}</p><h2>Turno ${S.turnos + 1} · Nivel ${S.level}</h2><p>Meta: <b>${G.goal} monedas</b> en ${A.util.fmtTime(durTurno(S.level))}</p>${pasos}<p class="peq">${S.level === 1 ? 'Recetas de este nivel' : 'Recetas nuevas'}</p><div class="rl">${nuevas.map((r) => `<div>${dishImg(r)}<b>${r.name}</b><small class="ing">${rtxt(r)}</small></div>`).join('')}</div><div class="fila tres"><button class="go sec rcet">📖 Recetario</button><button class="go sec mejo">🛠 Mejorar · 🪙 <span class="mn2">${S.coins}</span></button><button class="go ya">¡A cocinar!</button></div></div>`, true);
+            const nt = []; if (S.visto && S.turnos >= 1 && !S.vp) nt.push('<div><span>🐕</span>El quiltro te sigue por la cocina… y a veces roba un ingrediente. ¡Corre y atrápalo!</div>'); if (S.turnos >= 1 && !S.vc) nt.push('<div><span>⭐</span>Mira la barra de cocción: <b>verde = a punto</b> y paga más. Si te pasas, se quema y se prende fuego: apágalo con las manos libres.</div>'); if (S.level >= 2 && !S.vq) nt.push('<div><span>🌎</span>¡En Chile tiembla! Si suena el aviso, agárrate: las cosas de las mesas resbalan y la paciencia se detiene un momento.</div>');
+            if (nt.length) { pasos += `<div class="pasos">${nt.join('')}</div>`; if (S.turnos >= 1) S.vp = true; if (S.level >= 2) S.vq = true; if (S.turnos >= 1) S.vc = true; }
+            const o = overlay(`<div class="tarj"><p class="peq">${z.emo} ${z.nom} · ${z.lugar}</p><h2>Turno ${S.turnos + 1} · Nivel ${S.level}</h2><p>Meta: <b>${G.goal} monedas</b> en ${A.util.fmtTime(durTurno(S.level))}</p>${pasos}<p class="peq">${S.level === 1 ? 'Recetas de este nivel' : 'Recetas nuevas'}</p><div class="rl">${nuevas.map((r) => `<div>${dishImg(r)}<b>${r.name}</b><small class="ing">${rtxt(r)}</small></div>`).join('')}</div><div class="fila tres"><button class="go sec rcet">📖 Recetario</button><button class="go sec vest">👗 Vestidor</button><button class="go sec mejo">🛠 Mejorar · 🪙 <span class="mn2">${S.coins}</span></button><button class="go ya">¡A cocinar!</button></div></div>`, true);
             o.querySelector('.ya').onclick = () => { S.visto = true; guardar(); o.remove(); cuenta(); };
             o.querySelector('.rcet').onclick = () => { o.style.visibility = 'hidden'; recetario(() => { o.style.visibility = ''; }); };
+            o.querySelector('.vest').onclick = () => { o.style.visibility = 'hidden'; vestidor(() => { o.style.visibility = ''; o.querySelector('.mn2').textContent = S.coins; }); };
             o.querySelector('.mejo').onclick = () => { o.style.visibility = 'hidden'; tienda(() => { o.style.visibility = ''; o.querySelector('.mn2').textContent = S.coins; }); };
           }
         }
@@ -1282,6 +1433,28 @@
         joy.onpointermove = (e) => { if (e.pointerId === jid) mueveJoy(e); };
         const finJoy = (e) => { if (e.pointerId !== jid) return; jid = null; jv = { x: 0, y: 0 }; knob.style.transform = ''; joy.classList.remove('on'); };
         joy.onpointerup = finJoy; joy.onpointercancel = finJoy;
+        /* cortes con el dedo: deslizar sobre la escena pica más rápido si Antonia está junto a una tabla con algo por picar */
+        let trazo = null;
+        const tablaCerca = () => stations.find((s2) => s2.type === 'tabla' && s2.item && s2.item.st === 'raw' && !s2.fuego && Math.hypot(p.x - s2.x, p.z - s2.z) < 2.3);
+        function cortar(st) {
+          st.prog = Math.min(1, st.prog + .1); p.work = 1;
+          ctx.beep(330 + Math.random() * 140, .04, 'square', .03);
+          if (!reduce) { chispa(emojiTex('·'), st.x + (Math.random() - .5) * .5, 1.25, st.z, { size: .16, vy: 1.6, vx: (Math.random() - .5) * 1.6, life: .45, op: 0 }); chispa(humoTex(), st.x + (Math.random() - .5) * .4, 1.15, st.z, { size: .26, vy: .8, life: .45, op: .6 }); }
+          st.knife.rotation.z = .55; st.knife.position.y = 1.12;
+        }
+        ctx.listen(renderer.domElement, 'pointerdown', (e) => { trazo = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+        ctx.listen(renderer.domElement, 'pointermove', (e) => {
+          if (!trazo || e.pointerId !== trazo.id || G.mode !== 'juego') return;
+          if (Math.hypot(e.clientX - trazo.x, e.clientY - trazo.y) < 44) return;
+          trazo.x = e.clientX; trazo.y = e.clientY; const st = tablaCerca(); if (st) cortar(st);
+        });
+        const finTrazo = () => { trazo = null; };
+        ctx.listen(renderer.domElement, 'pointerup', finTrazo); ctx.listen(renderer.domElement, 'pointercancel', finTrazo);
+        let taMode = '', vx0 = null;
+        ctx.listen(renderer.domElement, 'pointerdown', (e) => { if (cam.foco) vx0 = { x: e.clientX, id: e.pointerId }; });
+        ctx.listen(renderer.domElement, 'pointermove', (e) => { if (cam.foco && vx0 && e.pointerId === vx0.id) { p.yaw += (e.clientX - vx0.x) * .014; vx0.x = e.clientX; cam.paro = tiempo + 2.5; } });
+        const finVx = () => { vx0 = null; };
+        ctx.listen(renderer.domElement, 'pointerup', finVx); ctx.listen(renderer.domElement, 'pointercancel', finVx);
         ctx.listen(window, 'keydown', (e) => {
           if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
           const k = e.key.toLowerCase();
@@ -1298,7 +1471,7 @@
         const cam = { x: 0, z: 1.5 };
         function medir() {
           const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w || !hh) return;
-          wrap.classList.toggle('short', hh < 520); wrap.classList.toggle('narrow', w < 380);
+          wrap.classList.toggle('short', hh < 520); wrap.classList.toggle('narrow', w < 380); if (cam.medirV) cam.medirV();
           renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.setViewOffset(w, hh, 0, -(hh > 560 ? 54 : hh < 520 ? 56 : 40), w, hh); camera.updateProjectionMatrix();
         }
         /* pantalla completa y giro a horizontal (en iPhone no existe la API: se gira con CSS) */
@@ -1349,6 +1522,13 @@
         ctx.cleanup(() => { if (esFull()) salirFull(); });
         const ro = new ResizeObserver(medir); ro.observe(wrap); medir();
         function colocarCamara(dt, instant) {
+          if (cam.foco) {
+            /* Antonia se centra en el pedazo de pantalla que deja libre el panel (abajo o a la derecha) */
+            const k = .728, pf = cam.lado ? 0 : (cam.pf || .4), pw = cam.lado ? (cam.pw || .5) : 0;
+            const vo = camera.view ? -camera.view.offsetY / camera.view.fullHeight : 0; /* medir() baja la imagen unos píxeles: se compensa */
+            const dz = Math.max(8.2, 3.9 / (k * (1 - pf) * .92)), ly = 1.9 - (pf / 2) * k * dz - vo * k * dz, dx = (pw / 2) * k * dz * camera.aspect;
+            camera.position.set(p.x + dx + .8, Math.max(3.1, ly + 1.2), p.z + dz); camera.lookAt(p.x + dx, ly, p.z); return;
+          }
           const asp = camera.aspect, W = cam.over ? 21.5 : asp < .62 ? 9.2 : asp < .8 ? 10.6 : asp < 1.4 ? 13 : asp < 1.9 ? 16.5 : asp < 2.4 ? 22 : 24, hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * asp);
           const dist = (W / 2) / Math.tan(hf / 2), el = THREE.MathUtils.degToRad(57);
           const lim = Math.max(0, (19.8 - W) / 2); const tx = Math.max(-lim, Math.min(lim, p.x * .95)), tz = Math.max(-.4, Math.min(2.4, p.z * .5 + .2));
@@ -1447,13 +1627,13 @@
         }
         function pasoLibre() {
           const listoSt = (it) => (it.k === 'dish' ? 'ready' : 'cooked');
-          const listos = stations.filter((s) => s.item && ((s.type === 'tabla' && s.item.st === 'chopped') || ((s.type === 'estufa' || s.type === 'horno') && (s.item.st === listoSt(s.item) || s.item.st === 'burnt'))));
+          const listos = stations.filter((s) => s.item && ((s.type === 'tabla' && s.item.st === 'chopped') || ((s.type === 'estufa' || s.type === 'horno') && ((s.item.st === listoSt(s.item) && s.item.q !== 'jugoso') || s.item.st === 'burnt'))));
           if (listos.length) {
             const urg = (s) => (s.item.st === 'burnt' ? 2 : s.type === 'tabla' ? 1 : 0);
             const s = listos.sort((a, b) => urg(a) - urg(b) || dist2(a) - dist2(b))[0];
             if (s.item.st === 'burnt') return paso(s, '💨 Se quemó: sácalo y tíralo', 'sacar lo quemado');
             if (s.type === 'tabla') return paso(s, '🔪 Ya está picado: recógelo', 'recoger lo picado');
-            return paso(s, '✅ ¡Está listo! Recógelo antes de que se queme', 'recogerlo');
+            return s.item.q === 'punto' ? paso(s, '⭐ ¡A punto! Recógelo ahora', 'recogerlo a punto') : paso(s, '✅ Bien cocido: recógelo antes de que se queme', 'recogerlo');
           }
           const conPlato = stations.find((s) => s.type === 'mesa' && s.items.some((i) => i.k === 'dish'));
           if (conPlato) { const d = conPlato.items[0]; return paso(conPlato, d.st === 'ready' ? '🍽️ Recoge el plato terminado' : '🍽️ Recoge el plato para cocinarlo', 'recoger el plato'); }
@@ -1470,7 +1650,7 @@
             if (k) { const id = k.split(':')[0]; return paso(stations.find((s) => s.type === 'caja' && s.extra.id === id), `${EMO[id]} Toma ${NOM[id].toLowerCase()} de su caja`, 'tomar ' + NOM[id].toLowerCase()); }
           }
           const enProceso = stations.filter((s) => s.item && ((s.type === 'tabla' && s.item.st === 'raw') || ((s.type === 'estufa' || s.type === 'horno') && s.item.st !== 'burnt')));
-          if (enProceso.length) { const s = masCerca(enProceso); return paso(s, s.type === 'tabla' ? '🔪 Quédate cerca de la tabla: se está picando' : '⏳ Espera: se está cocinando', '', { espera: true }); }
+          if (enProceso.length) { const s = masCerca(enProceso); return paso(s, s.type === 'tabla' ? '🔪 Quédate cerca de la tabla: se está picando' : s.item.q === 'jugoso' ? '⏳ Casi: espera a que se ponga verde (¡a punto!) para ganar más' : '⏳ Espera: se está cocinando', '', { espera: true }); }
           return null;
         }
         const pasoPerro = () => paso(perroSt, `🐕 ¡El quiltro se llevó ${NOM[D.item.id].toLowerCase()}! Atrápalo`, 'atraparlo');
@@ -1491,7 +1671,8 @@
           const umbral = S.turnos < 1 ? 3.5 : 8; let hay = null;
           if (G.mode === 'juego') {
             G.idle += dt; acumGuia += dt;
-            if (G.quake && (G.quake.aviso || G.quake.activo)) { GU.paso = { st: null, lejos: G.quake.activo ? '🌎 ¡Temblor! Agárrate, ya va a pasar' : '🌎 Se viene un temblor: las cosas de las mesas pueden resbalar' }; hay = GU.paso; }
+            if (G.fuegos > 0) { const fs = stations.filter((s2) => s2.fuego).sort((a, b) => dist2(a) - dist2(b))[0]; GU.paso = G.held ? { st: null, lejos: '🔥 ¡Fuego! Deja lo que llevas en una mesa libre y apágalo' } : paso(fs, '🔥 ¡Fuego! Ve a apagarlo con las manos libres', 'apagar el fuego'); hay = GU.paso; }
+            else if (G.quake && (G.quake.aviso || G.quake.activo)) { GU.paso = { st: null, lejos: G.quake.activo ? '🌎 ¡Temblor! Agárrate, ya va a pasar' : '🌎 Se viene un temblor: las cosas de las mesas pueden resbalar' }; hay = GU.paso; }
             else if (D.item) { GU.paso = pasoPerro(); hay = GU.paso; }
             else if (G.idle >= umbral) {
               if (G.idle - dt < umbral) acumGuia = 1;
@@ -1531,7 +1712,7 @@
           const patas = [[-.15, .36], [.15, .36], [-.15, -.34], [.15, -.34]].map(([x, z]) => { const pg = new THREE.Group(); pg.position.set(x, .4, z); pg.add(box(.13, .4, .14, pel, 0, -.2, 0), box(.14, .08, .18, bco, 0, -.38, .02)); cu.add(pg); return pg; });
           const nm = sprite(etiqueta('Quiltro', { size: 30, bg: '#bfe0ff' }), 1.3, .49, 1.75); g.add(nm);
           g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-          g.userData = { cu, cab, cola, patas, o1, o2 };
+          g.add(blobSombra(.7)); g.userData = { cu, cab, cola, patas, o1, o2 };
           return g;
         }
         const D = { x: 1.4, z: 1.8, yaw: 0, ph: 0, estado: 'sigue', item: null, st0: null, cd: 30, quieto: 0, sit: 0, tHuye: 0, wp: null, tWp: 0, obj: null, bocaG: null, atasco: 0 };
@@ -1585,6 +1766,72 @@
           const mesa = delTipo('mesa').find((m) => m.items.length < 4 && !m.items.some((x) => x.k === 'dish'));
           if (mesa) { mesa.items.push(it); redibujarMesa(mesa); intentarArmar(mesa); return 'a una mesa'; }
           return null;
+        }
+        /* ---------- fuego, burbujas y vapor ---------- */
+        function burbujaTex() {
+          if (TEX.burb) return TEX.burb;
+          return (TEX.burb = trk(canvasTex(THREE, 64, 64, (g) => { g.clearRect(0, 0, 64, 64); g.beginPath(); g.arc(32, 32, 24, 0, 7); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke(); g.beginPath(); g.arc(24, 24, 6, 0, 7); g.fillStyle = 'rgba(255,255,255,.95)'; g.fill(); })));
+        }
+        function hervir(st, it, dt) {
+          if (reduce) return;
+          const sol = it.k === 'ing', prog = it.st === 'raw' || it.st === 'rawdish' ? Math.min(1, it.t / (st.cookT * .7)) : 1, inten = .25 + prog * .75;
+          st.bub = (st.bub || 0) + dt * (3 + inten * 11);
+          if (st.bub >= 1) {
+            st.bub = 0; const bx = st.x + st.anchor.x + (Math.random() - .5) * .36, bz = st.z + (Math.random() - .5) * .32;
+            if (sol) chispa(burbujaTex(), bx, st.anchor.y + .3, bz, { size: .07 + Math.random() * .05, vy: 1.6 + Math.random(), vx: (Math.random() - .5) * 1.2, vz: (Math.random() - .5) * 1.2, g: 7, life: .55, op: .9, color: 0xffe3a0 });
+            else chispa(burbujaTex(), bx, st.anchor.y + .24, bz, { size: .11 + Math.random() * .1, vy: .55 + Math.random() * .5, life: .5, op: .9, grow: .7 });
+          }
+          if (st.itemG && !sol) st.itemG.position.y = st.anchor.y + Math.sin(tiempo * 40) * .007 * inten;
+        }
+        function encender(st) {
+          if (st.fuego || !FLAM.includes(st.type)) return;
+          if (st.item) { st.item = null; ponerMesh(st, null); }
+          if (st.items && st.items.length) { st.items.length = 0; redibujarMesa(st); }
+          st.ign = 0; st.apagando = false;
+          const g = new THREE.Group(); g.position.set(st.anchor.x, st.anchor.y - .05, st.anchor.z);
+          const fl = []; for (let k = 0; k < 4; k++) { const sp = sprite(emojiTex('🔥'), .95, 1.15); sp.position.set((k - 1.5) * .22, .5, k % 2 ? .1 : -.1); g.add(sp); fl.push(sp); }
+          const glow = new THREE.Mesh(trk(new THREE.CircleGeometry(.85, 24)), trk(new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })));
+          glow.rotation.x = -Math.PI / 2; glow.position.y = .03; g.add(glow); st.g.add(g);
+          st.fuego = { t: 0, sp: 0, ap: 0, g, fl, glow };
+          ctx.beep(200, .5, 'sawtooth', .07); ctx.later(() => ctx.beep(330, .3, 'square', .04), 120);
+          toast('🔥 ¡Fuego en ' + (st.nombre === 'tabla' ? 'la tabla' : st.type === 'mesa' ? 'una mesa' : 'la ' + st.type) + '! Toca ✋ para apagarlo');
+          try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) { /* sin vibración */ }
+        }
+        function apagar(st, silencio) {
+          const f = st.fuego; if (!f) return;
+          st.g.remove(f.g); st.fuego = null; st.apagando = false; if (st.bar) st.bar.hide();
+          if (!silencio) { for (let k = 0; k < 6; k++) chispa(humoTex(), st.x + (Math.random() - .5) * .8, 1.2, st.z + (Math.random() - .5) * .6, { size: .7, vy: 1.1, life: 1, grow: 1.6, op: .7 }); confeti(st.x, 1.6, st.z, ['💨', '💦'], 6); ctx.beep(500, .2, 'sine', .05); ctx.later(() => ctx.beep(760, .16, 'sine', .05), 100); toast('💨 ¡Fuego apagado!'); }
+        }
+        function actualizarFuego(dt) {
+          let n = 0;
+          for (const st of stations) {
+            const f = st.fuego; if (!f) continue; n++;
+            f.t += dt;
+            f.fl.forEach((sp, k) => { sp.scale.set(.95 * (1 + Math.sin(tiempo * 11 + k * 1.7) * .14), 1.15 * (1.05 + Math.sin(tiempo * 9 + k * 2.3) * .16), 1); sp.position.y = .5 + Math.sin(tiempo * 7 + k) * .05; });
+            f.glow.material.opacity = .3 + Math.sin(tiempo * 13) * .08;
+            const wx = st.x + st.anchor.x, wy = st.anchor.y + .5, wz = st.z + st.anchor.z;
+            if (!reduce && dt > 0) {
+              if (Math.random() < dt * 7) chispa(humoTex(), wx + (Math.random() - .5) * .5, wy + .6, wz, { size: .55, vy: 1.1, life: 1.3, grow: 1.7, op: .6, color: 0x4a4a52 });
+              if (Math.random() < dt * 9) chispa(emojiTex('🔥'), wx + (Math.random() - .5) * .5, wy + .3, wz, { size: .22, vy: 1.7, vx: (Math.random() - .5) * .8, life: .55, op: .9 });
+            }
+            if (st.apagando) {
+              const cerca = Math.hypot(p.x - st.x, p.z - st.z) < 2.4 && !G.held && G.mode === 'juego';
+              if (cerca) {
+                f.ap += dt / 1.5; p.work = 1; st.acc = (st.acc || 0) + dt;
+                if (st.acc > .09 && !reduce) { st.acc = 0; chispa(burbujaTex(), p.x + p.fx * .7, 1.4, p.z + p.fz * .7, { size: .16, vx: p.fx * 2.6 + (Math.random() - .5) * .8, vz: p.fz * 2.6 + (Math.random() - .5) * .8, vy: .5, g: 4, life: .5, op: .9, color: 0xbfe0ff }); ctx.beep(900 + Math.random() * 200, .03, 'sawtooth', .015); }
+                if (f.ap >= 1) { apagar(st); continue; }
+              } else if (G.mode === 'juego') st.apagando = false;
+            } else f.ap = Math.max(0, f.ap - dt * .6);
+            if (st.bar) st.bar.set(st.apagando ? f.ap : 1 - f.sp / SPREAD, st.apagando ? 0x2f6bff : (Math.sin(tiempo * 10) > 0 ? 0xe8483c : 0xffb347), st.apagando ? '🧯' : '🔥', st.apagando ? 'Apagando' : '¡Fuego!');
+            if (G.mode === 'juego' && dt > 0) {
+              f.sp += dt;
+              if (f.sp >= SPREAD) {
+                f.sp = 0; const vec = stations.filter((s2) => s2 !== st && FLAM.includes(s2.type) && !s2.fuego && Math.hypot(s2.x - st.x, s2.z - st.z) < ALCANCE);
+                if (vec.length && n < 4) encender(pick(vec));
+              }
+            }
+          }
+          G.fuegos = n;
         }
         function actualizarPerro(dt) {
           const u = D.mesh.userData, vivo = G.mode === 'juego';
@@ -1704,13 +1951,29 @@
           const v = Math.hypot(p.vx, p.vz);
           if (l > .1) { p.fx = ix / l; p.fz = iz / l; const ty = Math.atan2(p.fx, p.fz); let d = ty - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.exp(-16 * dt)); }
           p.t += dt * (2 + v * 1.9); const sw = Math.sin(p.t) * Math.min(1, v / 3.5);
-          const m = p.mesh, u = m.userData; m.position.set(p.x, Math.abs(Math.sin(p.t)) * .06 * Math.min(1, v / 3.5), p.z); m.rotation.y = p.yaw;
+          const m = p.mesh, u = m.userData, mov = Math.min(1, v / 3.5), suave = reduce ? .4 : 1;
+          // salto de alegría al servir: dura .9 s, sube y baja con los brazos arriba
+          if (p.fiesta > 0) p.fiesta = Math.max(0, p.fiesta - dt);
+          const fi = p.fiesta > 0 ? Math.sin(Math.PI * (1 - p.fiesta / .9)) : 0;
+          // cuerpo: se inclina hacia donde va, se balancea al pisar y respira cuando está quieta
+          p.lean = (p.lean || 0) + ((mov * .13 + (p.work ? .1 : 0)) * suave - (p.lean || 0)) * (1 - Math.exp(-9 * dt));
+          m.rotation.order = 'YXZ';
+          m.position.set(p.x, Math.abs(Math.sin(p.t)) * .07 * mov + fi * .42 * suave, p.z); m.rotation.y = p.yaw;
+          m.rotation.x = p.lean; m.rotation.z = Math.cos(p.t) * .035 * mov * suave;
+          u.sombra.position.y = .04 - m.position.y; u.sombra.scale.setScalar((.72 + (v > .3 ? .04 : 0)) * 2 * (1 - fi * .22));
+          const resp = (1 - mov) * Math.sin(tiempo * 2.1);
+          m.scale.set(1 - resp * .004, 1 + resp * .01, 1 - resp * .004);
           u.piernas[0].rotation.x = sw * .9; u.piernas[1].rotation.x = -sw * .9;
           const sost = G.held ? 1 : 0; p.arms += (sost - p.arms) * (1 - Math.exp(-12 * dt));
           const trab = p.work ? Math.sin(tiempo * 16) * .5 : 0;
-          u.brazos[0].rotation.x = -sw * .8 * (1 - p.arms) - p.arms * 1.25 + trab; u.brazos[1].rotation.x = sw * .8 * (1 - p.arms) - p.arms * 1.25 - trab;
-          u.brazos[0].rotation.z = p.arms * -.1; u.brazos[1].rotation.z = p.arms * .1;
-          u.cabeza.rotation.y = Math.sin(tiempo * 1.3) * .05;
+          const bal = Math.sin(tiempo * 1.7) * .035 * (1 - mov);
+          u.brazos[0].rotation.x = -sw * .8 * (1 - p.arms) - p.arms * 1.25 + trab + bal - fi * 2.6; u.brazos[1].rotation.x = sw * .8 * (1 - p.arms) - p.arms * 1.25 - trab - bal - fi * 2.6;
+          u.brazos[0].rotation.z = p.arms * -.1 - fi * .35; u.brazos[1].rotation.z = p.arms * .1 + fi * .35;
+          // cabeza: contrarresta la inclinación, mira a los lados cuando está quieta y asiente al picar
+          const quieta = (1 - mov) * (p.work ? 0 : 1);
+          u.cabeza.rotation.x = -p.lean * .75 + (p.work ? Math.sin(tiempo * 16) * .045 : 0) - fi * .18;
+          u.cabeza.rotation.y = Math.sin(tiempo * 1.3) * .05 + Math.sin(tiempo * .6) * .16 * quieta;
+          u.cabeza.rotation.z = Math.sin(tiempo * .9 + 1) * .025 * quieta;
         }
         function actualizarEstaciones(dt) {
           p.work = 0;
@@ -1719,7 +1982,7 @@
               const it = st.item;
               if (it && it.st === 'raw') {
                 const cerca = Math.hypot(p.x - st.x, p.z - st.z) < 2.3;
-                if (cerca) { st.prog += dt / chopT(); p.work = 1; st.knife.rotation.z = Math.sin(tiempo * 16) * .35; st.knife.position.y = 1.05 + Math.abs(Math.sin(tiempo * 16)) * .07; st.acc = (st.acc || 0) + dt; if (st.acc > .22) { st.acc = 0; chispa(emojiTex('·'), st.x, 1.25, st.z, { size: .16, vy: 1.4, vx: (Math.random() - .5) * 1.2, life: .5, op: .0 }); if (!reduce) chispa(humoTex(), st.x + (Math.random() - .5) * .4, 1.15, st.z, { size: .22, vy: .9, life: .5, op: .7 }); ctx.beep(300 + Math.random() * 80, .03, 'square', .02); } }
+                if (cerca) { if (!G.tipCorte && !reduce) { G.tipCorte = true; toast('🔪 Desliza el dedo por la pantalla para picar más rápido'); } st.prog += dt / chopT(); p.work = 1; st.knife.rotation.z = Math.sin(tiempo * 16) * .35; st.knife.position.y = 1.05 + Math.abs(Math.sin(tiempo * 16)) * .07; st.acc = (st.acc || 0) + dt; if (st.acc > .22) { st.acc = 0; chispa(emojiTex('·'), st.x, 1.25, st.z, { size: .16, vy: 1.4, vx: (Math.random() - .5) * 1.2, life: .5, op: .0 }); if (!reduce) chispa(humoTex(), st.x + (Math.random() - .5) * .4, 1.15, st.z, { size: .22, vy: .9, life: .5, op: .7 }); ctx.beep(300 + Math.random() * 80, .03, 'square', .02); } }
                 st.bar.set(st.prog, 0x2f6bff, itemEmo(it));
                 if (st.prog >= 1) { it.st = 'chopped'; ponerMesh(st, it); st.bar.hide(); st.knife.rotation.z = 0; st.knife.position.y = 1.05; ctx.beep(760, .1, 'sine', .06); confeti(st.x, 1.3, st.z, ['✨'], 5); }
               } else if (!it) { st.knife.rotation.z = 0; st.knife.position.y = 1.05; }
@@ -1728,18 +1991,36 @@
               if (rx && ambigua(rx)) st.bar.set(1, 0x4cc46a, rx.emo); else if (st.bar.g.visible) st.bar.hide();
             } else if (st.type === 'estufa' || st.type === 'horno') {
               const it = st.item; let encendido = false;
-              if (it) {
+              if (!it) st.ign = 0;
+              if (it && !st.fuego) {
                 if (!(G.quake && G.quake.activo)) it.t += dt; encendido = true;
-                const cT = st.cookT * (1 - .1 * S.up.cocina);
+                const cT = st.cookT * (1 - .1 * S.up.cocina), jT = cT * .7, PT = 2.2;
                 const listoSt = it.k === 'dish' ? 'ready' : 'cooked', crudoSt = it.k === 'dish' ? 'rawdish' : 'raw';
-                if (it.st === crudoSt) { st.bar.set(it.t / cT, 0xf59a3a, itemEmo(it)); if (it.t >= cT) { it.st = listoSt; ponerMesh(st, it); ctx.beep(1040, .14, 'sine', .07); confeti(st.x, 1.5, st.z, ['✨', '😋'], 5); } }
-                else if (it.st === listoSt) {
-                  const rest = cT + st.burnT - it.t; st.bar.set(rest / st.burnT, rest < 2.4 ? (Math.sin(tiempo * 16) > 0 ? 0xe8483c : 0xffb4ab) : 0x4cc46a, itemEmo(it));
-                  if (rest < 2.4) { aviso += dt; if (aviso > .4) { aviso = 0; ctx.beep(900, .06, 'square', .04); if (!reduce) chispa(emojiTex('❗'), st.x, 2.3, st.z + .2, { size: .5, vy: .3, life: .45 }); } }
-                  if (rest <= 0) { it.st = 'burnt'; ponerMesh(st, it); ctx.beep(150, .4, 'sawtooth', .06); toast('¡Se quemó!'); }
-                } else if (it.st === 'burnt') { st.bar.set(1, 0x222018, '💨'); if (Math.random() < dt * 4 && !reduce) chispa(humoTex(), st.x + (Math.random() - .5) * .3, 1.2, st.z, { size: .5, vy: .9, life: 1.1, grow: 1.5, op: .8 }); }
-                if (!reduce && it.st !== 'burnt' && Math.random() < dt * 3) chispa(humoTex(), st.x + (st.type === 'estufa' ? -.3 : 0) + (Math.random() - .5) * .3, 1.2, st.z, { size: .3, vy: .8, life: .9, grow: 1.4, op: .45 });
-              } else if (st.bar.g.visible) st.bar.hide();
+                if (it.st === crudoSt) {
+                  st.bar.set(it.t / jT, 0xf59a3a, itemEmo(it), '');
+                  if (it.t >= jT) { it.st = listoSt; it.q = 'jugoso'; ponerMesh(st, it); ctx.beep(860, .1, 'sine', .06); if (!reduce) chispa(humoTex(), st.x, 1.4, st.z, { size: .6, vy: .9, life: .7, grow: 1.4, op: .6 }); }
+                } else if (it.st === listoSt) {
+                  if (it.q === 'jugoso') {
+                    st.bar.set((it.t - jT) / (cT - jT), 0xffd23f, itemEmo(it), 'Jugoso');
+                    if (it.t >= cT) { it.q = 'punto'; ponerMesh(st, it); ctx.beep(1040, .14, 'sine', .07); ctx.later(() => ctx.beep(1320, .12, 'sine', .06), 90); confeti(st.x, 1.5, st.z, ['✨', '⭐'], 6); }
+                  } else if (it.q === 'punto') {
+                    st.bar.set(1 - (it.t - cT) / PT, 0x4cc46a, itemEmo(it), '¡A punto!');
+                    if (it.t >= cT + PT) { it.q = 'cocido'; ponerMesh(st, it); ctx.beep(620, .1, 'triangle', .05); }
+                  } else {
+                    const rest = cT + st.burnT - it.t, urg = rest < 2.4;
+                    st.bar.set(rest / (st.burnT - PT), urg ? (Math.sin(tiempo * 16) > 0 ? 0xe8483c : 0xffb4ab) : 0xb5651d, itemEmo(it), urg ? '¡Se quema!' : 'Bien cocido');
+                    if (urg) { aviso += dt; if (aviso > .4) { aviso = 0; ctx.beep(900, .06, 'square', .04); if (!reduce) chispa(emojiTex('❗'), st.x, 2.3, st.z + .2, { size: .5, vy: .3, life: .45 }); } }
+                    if (rest <= 0) { it.st = 'burnt'; it.q = null; st.ign = 0; ponerMesh(st, it); ctx.beep(150, .4, 'sawtooth', .06); toast('¡Se quemó! Sácalo o se prende fuego 🔥'); }
+                  }
+                } else if (it.st === 'burnt') {
+                  st.ign = (st.ign || 0) + dt;
+                  st.bar.set(1 - st.ign / IGN, Math.sin(tiempo * 12) > 0 ? 0xe8483c : 0x6b1d14, '💨', '¡Se quema!');
+                  if (Math.random() < dt * 4 && !reduce) chispa(humoTex(), st.x + (Math.random() - .5) * .3, 1.2, st.z, { size: .5, vy: .9, life: 1.1, grow: 1.5, op: .8 });
+                  if (st.ign >= IGN) encender(st);
+                }
+                if (!reduce && it.st !== 'burnt' && Math.random() < dt * (it.st === crudoSt ? 3 : 5)) chispa(humoTex(), st.x + (st.type === 'estufa' ? -.3 : 0) + (Math.random() - .5) * .3, 1.2, st.z, { size: .3, vy: .8, life: .9, grow: 1.4, op: .45 });
+                if (st.type === 'estufa' && it.st !== 'burnt') hervir(st, it, dt);
+              } else if (!st.fuego && st.bar.g.visible) st.bar.hide();
               if (st.flama) st.flama.material.opacity = encendido ? .55 + Math.sin(tiempo * 14) * .25 : 0;
               if (st.vid) st.vid.material.opacity = encendido ? .55 + Math.sin(tiempo * 9) * .15 : .15;
             }
@@ -1775,7 +2056,7 @@
             else if (c.fase === 'sienta') {
               if (ir(tx, ZSILLA, 2.4)) { c.sit = Math.min(1, c.sit + dt / .35); sentado(c.sit); girarA0(); u.brazos[0].rotation.x = u.brazos[1].rotation.x = -.85 * c.sit; if (c.sit >= 1) { c.fase = 'pide'; c.burbuja.visible = true; cartas(); ctx.beep(900, .07, 'sine', .04); } }
             } else if (c.fase === 'pide') {
-              girarA0(); sentado(1); if (G.mode === 'juego' && !(G.quake && (G.quake.activo || G.quake.gracia > 0))) c.pat -= dt; const f = Math.max(0, c.pat / c.max);
+              girarA0(); sentado(1); if (G.mode === 'juego' && !(G.quake && (G.quake.activo || G.quake.gracia > 0))) c.pat -= dt * (1 + .7 * Math.min(2, G.fuegos || 0)); const f = Math.max(0, c.pat / c.max);
               c.bar.g.position.set(c.x, 2.78, c.z + .35); c.bar.set(f, f < .3 ? 0xe8483c : f < .6 ? 0xf5b03a : 0x4cc46a);
               if (c.cbar) { c.cbar.style.transform = 'scaleX(' + f + ')'; c.card.classList.toggle('urge', f < .28); }
               if (f < .3 && u.matCara.map !== cara('enojo', u.skin)) mood(m, 'enojo');
@@ -1795,8 +2076,16 @@
             }
           }
         }
+        function animarAmbiente() {
+          if (AMB.hazMat) AMB.hazMat.opacity = reduce ? .12 : .12 + Math.sin(tiempo * .55) * .025 + Math.sin(tiempo * 1.4) * .01;
+          const M = AMB.motas; if (!M || reduce) return;
+          const a = M.pos; for (let i = 0; i < a.length; i += 3) { const f = M.fase[i / 3]; a[i] += Math.sin(tiempo * .3 + f) * .0035; a[i + 1] += Math.cos(tiempo * .42 + f * 1.7) * .0028; }
+          M.pts.geometry.attributes.position.needsUpdate = true;
+        }
         function actualizar(dt) {
-          tiempo += dt;
+          tiempo += dt; animarAmbiente();
+          if (cam.foco && tiempo > (cam.paro || 0)) p.yaw += dt * .8;
+          { const ta = G.mode === 'juego' || cam.foco ? 'none' : 'auto'; if (ta !== taMode) { taMode = ta; renderer.domElement.style.touchAction = ta; } }
           if (G.mode === 'juego') {
             G.t -= dt; hud();
             G.spawnT -= dt; const tope = Math.min(4, 1 + Math.ceil(S.level / 2));
@@ -1807,6 +2096,7 @@
           const dtj = G.mode === 'pausa' ? 0 : dt;
           actualizarJugadora(dtj);
           if (G.mode === 'juego') { target = cercano(); actualizarEstaciones(dt); } else { target = null; if (G.mode !== 'pausa') actualizarEstaciones(0); }
+          actualizarFuego(G.mode === 'juego' ? dt : 0);
           if (activo || G.mode === 'pausa') actualizarClientes(G.mode === 'pausa' ? 0 : dt);
           if (G.mode !== 'pausa') { actualizarPerro(dt); actualizarQuake(dt); }
           actualizarFx(dt);
@@ -1817,7 +2107,7 @@
         }
         ctx.loop((dt) => { actualizar(dt); renderer.render(scene, camera); });
 
-        wrap.__dbg = { ZONAS, zonaDe, aplicarZona, aplicarSalon, AMB, deslizar, actualizarQuake, D, actualizarPerro, quitarCliente, ensuciar, limpiarMesa, delTipo, guiar, siguientePaso, GU, mk, over: (v) => { cam.over = v; colocarCamara(0, true); }, sim: (sec) => { for (let t = 0; t < sec; t += .05) actualizar(.05); }, render: () => renderer.render(scene, camera), RECS, REC, G, p, S, stations, interactuar, sostener, nuevoCliente, presentar, cuenta, terminar, THREE, camera, ponerMesh, redibujarMesa };
+        wrap.__dbg = { rehacerJugadora, ROPA, vestidor, encender, apagar, calidad, QM, ZONAS, zonaDe, aplicarZona, aplicarSalon, AMB, deslizar, actualizarQuake, D, actualizarPerro, quitarCliente, ensuciar, limpiarMesa, delTipo, guiar, siguientePaso, GU, mk, over: (v) => { cam.over = v; colocarCamara(0, true); }, sim: (sec) => { for (let t = 0; t < sec; t += .05) actualizar(.05); }, render: () => renderer.render(scene, camera), RECS, REC, G, p, S, stations, interactuar, sostener, nuevoCliente, presentar, cuenta, terminar, THREE, camera, ponerMesh, redibujarMesa };
         disposeAll = () => {
           try { ro.disconnect(); } catch (e) {}
           disposables.forEach((d) => { try { d.dispose(); } catch (e) {} });
