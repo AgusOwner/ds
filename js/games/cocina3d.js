@@ -46,7 +46,8 @@
     R('pantrucas', 'Pantrucas', 4, 50, [['harina', 'raw'], ['carne', 'chopped'], ['papa', 'chopped'], ['zapallo', 'chopped']], 'stove', '🍜'),
     R('curanto', 'Curanto en olla', 7, 64, [['machas', 'raw'], ['papa', 'chopped'], ['chorizo', 'cooked'], ['carne', 'chopped']], 'stove', '🥘'),
     R('cordero', 'Cordero al palo', 8, 70, [['cordero', 'cooked'], ['papa', 'chopped'], ['tomate', 'chopped']], null, '🍖'),
-    R('asado', 'Asado con ensalada', 5, 62, [['bistec', 'cooked'], ['chorizo', 'cooked'], ['vienesa', 'cooked'], ['tomate', 'chopped']], null, '🔥')
+    R('asado', 'Asado con ensalada', 5, 62, [['bistec', 'cooked'], ['chorizo', 'cooked'], ['vienesa', 'cooked'], ['tomate', 'chopped']], null, '🔥'),
+    R('chorrillana', 'Chorrillana', 5, 58, [['papa', 'chopped'], ['bistec', 'cooked'], ['cebolla', 'chopped'], ['huevo', 'raw']], 'stove', '🍟')
   ];
   RECS.sort((a, b) => a.lvl - b.lvl);
   RECS.forEach((r) => { r.time = Math.round((34 + 8 * r.req.length + (r.cook ? 7 : 0))); });
@@ -640,6 +641,12 @@
             for (let k = 0; k < 3; k++) { g.add(box(.025, .01, .12, L(0x4a1810), .02 + k * .09, .182, -.2, false)); }
             [[.33, .2], [.22, .24], [.3, .1]].forEach(([x, z], i) => g.add(cyl(.07, .07, .03, L(0xe8483c), 14, x, .09 + i * .02, z)));
             g.add(tor(.06, .014, L(0xc9a0d8), .36, .1, -.05)); g.add(sph(.05, L(0x4fae52), -.38, .1, .22, 1.3, .4, 1));
+          } else if (id === 'chorrillana') {
+            for (let k = 0; k < 30; k++) { const a = k * 2.4, rr = .05 + (k % 6) * .045, f = box(.21, .04, .045, L(k % 3 ? 0xf2c44f : 0xe5ac36), Math.cos(a) * rr, .1 + (k % 4) * .034, Math.sin(a) * rr); f.rotation.y = k * 1.7; f.rotation.z = Math.sin(k * 1.3) * .22; g.add(f); }
+            [[-.16, .03, .4], [.05, -.14, 1.9], [.17, .08, 2.9], [-.04, .17, 1.1], [.0, .0, .7], [-.2, -.1, 2.4]].forEach(([x, z, r], i) => { const t = box(.16, .045, .07, L(i % 2 ? 0x8a4a30 : 0x6e3822), x, .22 + (i % 3) * .02, z); t.rotation.y = r; g.add(t); });
+            [[.1, .12], [-.12, -.02], [.14, -.08], [-.02, -.16]].forEach(([x, z], i) => g.add(tor(.055, .013, L(0xeedfa4), x, .255 + (i % 2) * .02, z)));
+            g.add(sph(.15, L(0xfffcf2), .02, .3, .0, 1.35, .2, 1.15)); g.add(sph(.065, L(0xf5b800), .0, .335, .0, 1, .75, 1));
+            for (let k = 0; k < 7; k++) g.add(box(.04, .012, .03, L(0x4fae52), Math.cos(k * 2.4) * .27, .22 + (k % 3) * .02, Math.sin(k * 2.4) * .27));
           }
           return g;
         }
@@ -833,7 +840,7 @@
           { id: 'norte', nom: 'Norte', lugar: 'el desierto y el mar', emo: '🌵', lv: [1, 2], y: 28, cielo: 0xb9d6fb, hemi: [0xfff3dc, 0xc7b28c], sol: 0xffe9bf, luz: 0xffd28a, ac: '#f3d9a4', piso: ['#cfdcf0', '#f6eedb'], ban: [0xf3b562, 0x2f6bff, 0xf1f6ff, 0xe0794a],
             hist: 'Antonia abre las puertas de su restaurante. Aquí el sol pega fuerte y el pescado llega fresco del mar. Empieza con platos simples y llega hasta el ceviche.' },
           { id: 'centro', nom: 'Centro', lugar: 'valles y viñedos', emo: '🍇', lv: [3, 5], y: 82, cielo: 0xa9c9f5, hemi: [0xeaf2ff, 0x8aa0cf], sol: 0xfff0d8, luz: 0xffd9a0, ac: '#e3b3c6', piso: ['#bcd4f7', '#f1f6ff'], ban: [0xb85c7a, 0x2f6bff, 0xf1f6ff, 0x6fbf5f],
-            hist: 'Entre la cordillera y los viñedos, la huerta manda: empanadas de pino, humitas, pastel de choclo, cazuela y el asado del domingo.' },
+            hist: 'Entre la cordillera y los viñedos, la huerta manda: empanadas de pino, humitas, pastel de choclo, cazuela, la chorrillana porteña y el asado del domingo.' },
           { id: 'chiloe', nom: 'Chiloé', lugar: 'palafitos y niebla', emo: '⛵', lv: [6, 7], y: 142, cielo: 0x9fb6d6, hemi: [0xdde8f5, 0x7d93b8], sol: 0xe6eefc, luz: 0xffe0b0, ac: '#9fd3c7', piso: ['#a9bfdc', '#dfe9f6'], ban: [0x3fa89a, 0x2f6bff, 0xf1f6ff, 0xd8584a],
             hist: 'Palafitos, niebla y mar. Aquí se cocina con lo que trae la marea: machas, paila marina y el famoso curanto.' },
           { id: 'patagonia', nom: 'Patagonia', lugar: 'hielo, viento y fogón', emo: '🏔️', lv: [8, 8], y: 196, cielo: 0xc4defc, hemi: [0xf2f8ff, 0x9bb4dd], sol: 0xf4f9ff, luz: 0xffc98a, ac: '#bfe9ff', piso: ['#cfe3fb', '#fafdff'], ban: [0x7fd0ff, 0x2f6bff, 0xf1f6ff, 0xffffff],

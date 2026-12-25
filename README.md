@@ -7,4 +7,4 @@ Activa GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `(
 - `index.html`: el regalo (diseño tipo Spotify). Los textos y fechas se cambian en `CONFIG`.
 - `games.html` + `css/` + `js/`: los 50 juegos. El nombre se cambia en `js/core.js` (`nombre`).
 - `musica/` y `listas.json`: canciones y listas.
-- `js/games/cocina3d.js` (+ `js/vendor/three.min.js`, Three.js con licencia MIT): la Cocina 3D, con 28 platos típicos de Chile.
+- `js/games/cocina3d.js` (+ `js/vendor/three.min.js`, Three.js con licencia MIT): la Cocina 3D, con 29 platos típicos de Chile.
